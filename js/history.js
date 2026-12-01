@@ -8,7 +8,7 @@ function formatItem(item) {
     'Имя: ' + (item.clientName || ''),
     'Номер: ' + (item.lastDigits || ''),
     'Суть проблемы: ' + (item.problem || '')
-  ].join('\\n');
+  ].join('\n');
 }
 
 export function renderHistory(startEdit) {
