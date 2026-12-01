@@ -3,6 +3,8 @@ import { loadItems, saveItems } from './storage.js';
 import { copyText } from './clipboard.js';
 import { formatHistoryMeta } from './date-utils.js';
 
+let activeStatus = 'inProgress';
+
 function formatItem(item) {
   return [
     'Организация: ' + (item.organization || ''),
@@ -29,26 +31,122 @@ const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
 
+const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+
+const statusTabs = [
+  { status: 'inProgress', id: 'tabInProgress', countId: 'countInProgress' },
+  { status: 'waiting', id: 'tabWaiting', countId: 'countWaiting' },
+  { status: 'completed', id: 'tabCompleted', countId: 'countCompleted' }
+];
+
+function getItemStatus(item) {
+  if (item.completed) return 'completed';
+  if (item.waiting) return 'waiting';
+  return 'inProgress';
+}
+
+function updateTabs(items, host) {
+  const counts = {
+    inProgress: 0,
+    waiting: 0,
+    completed: 0
+  };
+
+  items.forEach(item => {
+    counts[getItemStatus(item)]++;
+  });
+
+  statusTabs.forEach(tab => {
+    const button = document.getElementById(tab.id);
+    const counter = document.getElementById(tab.countId);
+
+    if (!button || !counter) return;
+
+    counter.textContent = counts[tab.status];
+
+    const active = activeStatus === tab.status;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+
+    button.onclick = () => {
+      activeStatus = tab.status;
+      renderHistory(currentStartEdit);
+    };
+  });
+
+  const activeTab = statusTabs.find(tab => tab.status === activeStatus);
+  if (activeTab) {
+    host.setAttribute('aria-labelledby', activeTab.id);
+  }
+}
+
+let currentStartEdit = null;
+
 export function renderHistory(startEdit) {
+  currentStartEdit = startEdit;
+
   const host = document.getElementById('history');
   const items = loadItems();
+
   host.innerHTML = '';
+
   document.getElementById('clearHistory').disabled = items.length === 0;
 
-  if (!items.length) {
+  updateTabs(items, host);
+
+  const filteredItems = items.filter(
+    item => getItemStatus(item) === activeStatus
+  );
+
+  if (!filteredItems.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = 'Сохранённых заявок пока нет.';
+
+    const messages = {
+      inProgress: 'Заявок в работе пока нет.',
+      waiting: 'Заявок в ожидании пока нет.',
+      completed: 'Выполненных заявок пока нет.'
+    };
+
+    empty.textContent = messages[activeStatus];
     host.appendChild(empty);
     return;
   }
 
-  items.forEach((item, index) => {
+  filteredItems.forEach(item => {
     const card = document.createElement('div');
     card.className = 'history-item' + (item.completed ? ' completed' : '');
 
     const toggles = document.createElement('div');
     toggles.className = 'history-toggles';
+
+    const completionRow = document.createElement('div');
+    completionRow.className = 'history-toggle-row';
+
+    const waitingButton = document.createElement('button');
+    waitingButton.type = 'button';
+    waitingButton.className = 'history-time-button' + (item.waiting ? ' active' : '');
+    waitingButton.title = 'Ожидание';
+    waitingButton.setAttribute('aria-label', 'Ожидание');
+    waitingButton.setAttribute('aria-pressed', String(!!item.waiting));
+    waitingButton.innerHTML = waitingIcon;
+
+    waitingButton.addEventListener('click', () => {
+      const current = loadItems();
+      const target = current.find(entry => entry.id === item.id);
+      if (!target) return;
+
+      target.waiting = !target.waiting;
+
+      if (target.waiting) {
+        target.completed = false;
+        target.completedAt = null;
+        target.includeTime = false;
+      }
+
+      saveItems(current);
+      renderHistory(startEdit);
+    });
 
     const completionLabel = document.createElement('label');
     completionLabel.className = 'history-toggle';
@@ -57,6 +155,7 @@ export function renderHistory(startEdit) {
     completion.type = 'checkbox';
     completion.checked = !!item.completed;
     completion.setAttribute('aria-label', 'Заявка выполнена');
+
     completion.addEventListener('change', () => {
       const current = loadItems();
       const target = current.find(entry => entry.id === item.id);
@@ -65,7 +164,11 @@ export function renderHistory(startEdit) {
       target.completed = completion.checked;
       target.completedAt = completion.checked ? new Date().toISOString() : null;
 
-      if (!completion.checked) target.includeTime = false;
+      if (completion.checked) {
+        target.waiting = false;
+      } else {
+        target.includeTime = false;
+      }
 
       saveItems(current);
       renderHistory(startEdit);
@@ -73,11 +176,10 @@ export function renderHistory(startEdit) {
 
     const completionText = document.createElement('span');
     completionText.textContent = 'Выполнено';
-    completionLabel.append(completion, completionText);
 
-    const completionRow = document.createElement('div');
-    completionRow.className = 'history-toggle-row';
-    completionRow.appendChild(completionLabel);
+    completionLabel.append(completion, completionText);
+    completionRow.append(waitingButton, completionLabel);
+    toggles.appendChild(completionRow);
 
     if (item.completed) {
       const timeButton = document.createElement('button');
@@ -98,10 +200,8 @@ export function renderHistory(startEdit) {
         renderHistory(startEdit);
       });
 
-      completionRow.appendChild(timeButton);
+      toggles.appendChild(timeButton);
     }
-
-    toggles.appendChild(completionRow);
 
     const meta = document.createElement('div');
     meta.className = 'history-meta';
@@ -134,6 +234,9 @@ export function renderHistory(startEdit) {
       deleteIcon,
       () => {
         const current = loadItems();
+        const index = current.findIndex(entry => entry.id === item.id);
+        if (index === -1) return;
+
         current.splice(index, 1);
         saveItems(current);
         renderHistory(startEdit);
