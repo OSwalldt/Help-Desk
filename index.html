@@ -1,65 +1,141 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="favicon_v10.svg">
-<link rel="stylesheet" href="css/style.css">
-<title>Запись звонка</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon_v10.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Help Desk</title>
 </head>
 <body>
-<div class="app">
-  <h1>Запись звонка</h1>
-  <form id="callForm" autocomplete="off">
-    <div class="field">
-      <label for="organization">Организация</label>
-      <div class="input-copy">
-        <input id="organization" autocomplete="off" placeholder="Название организации">
-        <button type="button" data-copy="organization" title="Копировать" tabindex="-1">⧉</button>
-      </div>
-    </div>
-    <div class="name-row field">
-      <div>
-        <label for="clientName">Имя</label>
-        <div class="input-copy">
-          <input id="clientName" autocomplete="off" placeholder="Имя клиента">
-          <button type="button" data-copy="clientName" title="Копировать" tabindex="-1">⧉</button>
-        </div>
-      </div>
-      <div>
-        <label for="lastDigits">Номер</label>
-        <div class="input-copy">
-          <input id="lastDigits" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="1234">
-          <button type="button" data-copy="lastDigits" title="Копировать" tabindex="-1">⧉</button>
-        </div>
-      </div>
-    </div>
-    <div class="field">
-      <label for="problem">Суть проблемы</label>
-      <div class="input-copy">
-        <textarea id="problem" autocomplete="off" placeholder="Кратко опишите обращение"></textarea>
-        <button type="button" data-copy="problem" title="Копировать" tabindex="-1">⧉</button>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
-      <button type="button" id="cancelEdit" hidden>Отмена</button>
-      <button type="button" id="copyAll">Копировать всё</button>
-      <button type="button" id="clearForm">Очистить поля</button>
-    </div>
-  </form>
+  <div class="app">
 
-  <h2>История заявок</h2>
-  <div id="history"></div>
-  <div class="history-clear">
-    <button type="button" id="clearHistory" class="danger">Удалить историю заявок</button>
-    <div id="clearConfirm" class="clear-confirm" hidden>
-      <span>Точно удалить историю заявок?</span>
-      <button type="button" id="confirmClearHistory" class="danger">ДА</button>
-      <button type="button" id="cancelClearHistory">НЕТ</button>
-    </div>
+    <header class="app-header">
+      <div class="app-brand">
+        <div class="app-logo" aria-hidden="true">HD</div>
+        <div class="app-brand-text">
+          <h1>HELP DESK</h1>
+          <span>Рабочее пространство</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content">
+
+      <section class="form-section">
+        <div class="section-heading">
+          <h2>Новая заявка</h2>
+        </div>
+
+        <form id="callForm" autocomplete="off">
+
+          <div class="field">
+            <label for="organization">Организация</label>
+            <div class="input-copy">
+              <input id="organization" autocomplete="off" placeholder="Название организации">
+              <button type="button" data-copy="organization" title="Копировать" tabindex="-1">⧉</button>
+            </div>
+          </div>
+
+          <div class="name-row field">
+            <div>
+              <label for="clientName">Имя клиента</label>
+              <div class="input-copy">
+                <input id="clientName" autocomplete="off" placeholder="Имя клиента">
+                <button type="button" data-copy="clientName" title="Копировать" tabindex="-1">⧉</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="lastDigits">Номер</label>
+              <div class="input-copy">
+                <input id="lastDigits" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="1234">
+                <button type="button" data-copy="lastDigits" title="Копировать" tabindex="-1">⧉</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="problem">Суть проблемы</label>
+            <div class="input-copy">
+              <textarea id="problem" autocomplete="off" placeholder="Кратко опишите обращение"></textarea>
+              <button type="button" data-copy="problem" title="Копировать" tabindex="-1">⧉</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
+            <button type="button" id="cancelEdit" hidden>Отмена</button>
+            <button type="button" id="copyAll">Копировать всё</button>
+            <button type="button" id="clearForm">Очистить поля</button>
+          </div>
+
+        </form>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading">
+          <h2>История заявок</h2>
+        </div>
+
+        <div class="history-tabs" role="tablist" aria-label="Статусы заявок">
+          <button
+            type="button"
+            class="history-tab active"
+            id="tabInProgress"
+            data-status="inProgress"
+            role="tab"
+            aria-selected="true"
+            aria-controls="history"
+          >
+            <span>В работе</span>
+            <span class="history-tab-count" id="countInProgress">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="history-tab"
+            id="tabWaiting"
+            data-status="waiting"
+            role="tab"
+            aria-selected="false"
+            aria-controls="history"
+          >
+            <span>Ожидание</span>
+            <span class="history-tab-count" id="countWaiting">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="history-tab"
+            id="tabCompleted"
+            data-status="completed"
+            role="tab"
+            aria-selected="false"
+            aria-controls="history"
+          >
+            <span>Выполнено</span>
+            <span class="history-tab-count" id="countCompleted">0</span>
+          </button>
+        </div>
+
+        <div id="history" role="tabpanel" aria-labelledby="tabInProgress"></div>
+
+        <div class="history-clear">
+          <button type="button" id="clearHistory" class="danger">Удалить историю заявок</button>
+
+          <div id="clearConfirm" class="clear-confirm" hidden>
+            <span>Точно удалить историю заявок?</span>
+            <button type="button" id="confirmClearHistory" class="danger">ДА</button>
+            <button type="button" id="cancelClearHistory">НЕТ</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
-</div>
-<script type="module" src="js/app.js"></script>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
