@@ -33,6 +33,10 @@ const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
 
+const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+
+const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"></path><path d="M3.5 15a9 9 0 1 0 .5-9.5L3 13"></path></svg>';
+
 const statusTabs = [
   { status: 'inProgress', id: 'tabInProgress', countId: 'countInProgress' },
   { status: 'waiting', id: 'tabWaiting', countId: 'countWaiting' },
@@ -43,6 +47,56 @@ function getItemStatus(item) {
   if (item.completed) return 'completed';
   if (item.waiting) return 'waiting';
   return 'inProgress';
+}
+
+function ensureHistoryToolbar() {
+  const tabs = document.querySelector('.history-tabs');
+
+  if (!tabs) return null;
+
+  let toolbar = document.querySelector('.history-toolbar');
+
+  if (!toolbar) {
+    toolbar = document.createElement('div');
+    toolbar.className = 'history-toolbar';
+
+    tabs.parentNode.insertBefore(toolbar, tabs);
+    toolbar.appendChild(tabs);
+  }
+
+  let refreshButton = document.getElementById('refreshHistory');
+
+  if (!refreshButton) {
+    refreshButton = createIconButton(
+      'refresh-history-button',
+      'Обновить заявки',
+      refreshIcon,
+      () => {
+        const current = loadItems();
+        let changed = false;
+
+        current.forEach(item => {
+          if (!item.completionPending) return;
+
+          item.completed = true;
+          item.completionPending = false;
+          item.waiting = false;
+
+          changed = true;
+        });
+
+        if (!changed) return;
+
+        saveItems(current);
+        renderHistory(currentStartEdit);
+      }
+    );
+
+    refreshButton.id = 'refreshHistory';
+    toolbar.appendChild(refreshButton);
+  }
+
+  return refreshButton;
 }
 
 function updateTabs(items, host) {
@@ -75,8 +129,15 @@ function updateTabs(items, host) {
   });
 
   const activeTab = statusTabs.find(tab => tab.status === activeStatus);
+
   if (activeTab) {
     host.setAttribute('aria-labelledby', activeTab.id);
+  }
+
+  const refreshButton = ensureHistoryToolbar();
+
+  if (refreshButton) {
+    refreshButton.disabled = !items.some(item => item.completionPending);
   }
 }
 
@@ -115,7 +176,16 @@ export function renderHistory(startEdit) {
 
   filteredItems.forEach(item => {
     const card = document.createElement('div');
-    card.className = 'history-item' + (item.completed ? ' completed' : '');
+
+    card.className = 'history-item';
+
+    if (item.completed) {
+      card.classList.add('completed');
+    }
+
+    if (item.completionPending) {
+      card.classList.add('completion-pending');
+    }
 
     const toggles = document.createElement('div');
     toggles.className = 'history-toggles';
@@ -123,50 +193,54 @@ export function renderHistory(startEdit) {
     const completionRow = document.createElement('div');
     completionRow.className = 'history-toggle-row';
 
-    const waitingButton = document.createElement('button');
-    waitingButton.type = 'button';
-    waitingButton.className = 'history-time-button' + (item.waiting ? ' active' : '');
-    waitingButton.title = 'Ожидание';
-    waitingButton.setAttribute('aria-label', 'Ожидание');
-    waitingButton.setAttribute('aria-pressed', String(!!item.waiting));
-    waitingButton.innerHTML = waitingIcon;
+    const waitingButton = createIconButton(
+      'history-time-button' + (item.waiting ? ' active' : ''),
+      'Ожидание',
+      waitingIcon,
+      () => {
+        const current = loadItems();
+        const target = current.find(entry => entry.id === item.id);
 
-    waitingButton.addEventListener('click', () => {
-      const current = loadItems();
-      const target = current.find(entry => entry.id === item.id);
-      if (!target) return;
+        if (!target) return;
 
-      target.waiting = !target.waiting;
+        target.waiting = !target.waiting;
 
-      if (target.waiting) {
-        target.completed = false;
-        target.completedAt = null;
-        target.includeTime = false;
+        if (target.waiting) {
+          target.completed = false;
+          target.completionPending = false;
+          target.completedAt = null;
+          target.includeTime = false;
+        }
+
+        saveItems(current);
+        renderHistory(startEdit);
       }
+    );
 
-      saveItems(current);
-      renderHistory(startEdit);
-    });
+    waitingButton.setAttribute('aria-pressed', String(!!item.waiting));
 
     const completionLabel = document.createElement('label');
     completionLabel.className = 'history-toggle';
 
     const completion = document.createElement('input');
     completion.type = 'checkbox';
-    completion.checked = !!item.completed;
+    completion.checked = !!item.completed || !!item.completionPending;
     completion.setAttribute('aria-label', 'Заявка выполнена');
 
     completion.addEventListener('change', () => {
       const current = loadItems();
       const target = current.find(entry => entry.id === item.id);
+
       if (!target) return;
 
-      target.completed = completion.checked;
-      target.completedAt = completion.checked ? new Date().toISOString() : null;
-
       if (completion.checked) {
+        target.completionPending = true;
+        target.completedAt = new Date().toISOString();
         target.waiting = false;
       } else {
+        target.completed = false;
+        target.completionPending = false;
+        target.completedAt = null;
         target.includeTime = false;
       }
 
@@ -178,30 +252,34 @@ export function renderHistory(startEdit) {
     completionText.textContent = 'Выполнено';
 
     completionLabel.append(completion, completionText);
+
     completionRow.append(waitingButton, completionLabel);
-    toggles.appendChild(completionRow);
 
-    if (item.completed) {
-      const timeButton = document.createElement('button');
-      timeButton.type = 'button';
-      timeButton.className = 'history-time-button' + (item.includeTime ? ' active' : '');
-      timeButton.title = 'Учесть время';
-      timeButton.setAttribute('aria-label', 'Учесть время');
+    if (item.completed || item.completionPending) {
+      const timeButton = createIconButton(
+        'history-time-button' + (item.includeTime ? ' active' : ''),
+        'Учитывать время в отчёте',
+        clockIcon,
+        () => {
+          const current = loadItems();
+          const target = current.find(entry => entry.id === item.id);
+
+          if (!target || (!target.completed && !target.completionPending)) {
+            return;
+          }
+
+          target.includeTime = !target.includeTime;
+
+          saveItems(current);
+          renderHistory(startEdit);
+        }
+      );
+
       timeButton.setAttribute('aria-pressed', String(!!item.includeTime));
-      timeButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
-
-      timeButton.addEventListener('click', () => {
-        const current = loadItems();
-        const target = current.find(entry => entry.id === item.id);
-        if (!target || !target.completed) return;
-
-        target.includeTime = !target.includeTime;
-        saveItems(current);
-        renderHistory(startEdit);
-      });
-
-      toggles.appendChild(timeButton);
+      completionRow.appendChild(timeButton);
     }
+
+    toggles.appendChild(completionRow);
 
     const meta = document.createElement('div');
     meta.className = 'history-meta';
@@ -235,6 +313,7 @@ export function renderHistory(startEdit) {
       () => {
         const current = loadItems();
         const index = current.findIndex(entry => entry.id === item.id);
+
         if (index === -1) return;
 
         current.splice(index, 1);
