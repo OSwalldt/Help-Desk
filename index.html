@@ -24,11 +24,30 @@
   .actions { display: flex; gap: 8px; margin-top: 8px; }
   h2 { font-size: 16px; margin: 24px 0 12px; }
   .history-item { position: relative; border: 1px solid #e0e5eb; border-radius: 7px; padding: 12px; margin-bottom: 9px; }
-  .history-meta { color: #687384; font-size: 12px; margin-bottom: 7px; padding-right: 145px; }
+  .history-meta { color: #687384; font-size: 12px; margin-bottom: 7px; padding-right: 260px; }
   .history-text { white-space: pre-wrap; overflow-wrap: anywhere; }
   .history-actions { display: flex; gap: 7px; margin-top: 10px; }
-  .history-toggles { position: absolute; top: 9px; right: 12px; width: 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .history-toggles { position: absolute; top: 9px; right: 12px; display: flex; align-items: center; gap: 9px; }
   .history-toggle-row { display: flex; align-items: center; gap: 7px; }
+  .waiting-badge { border: 0; background: #fff3d8; color: #93600a; padding: 4px 8px; border-radius: 5px; font-size: 11px; white-space: nowrap; }
+  .waiting-badge:hover { background: #ffe9b8; }
+  .waiting-pop { position: absolute; z-index: 5; top: 36px; right: 12px; width: min(300px, calc(100% - 24px)); padding: 12px; background: #fff; border: 1px solid #dce1e7; border-radius: 8px; box-shadow: 0 5px 20px #0002; }
+  .waiting-pop textarea { min-height: 70px; margin: 7px 0; }
+  .waiting-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
+  .solution { margin-top: 10px; padding-top: 9px; border-top: 1px solid #edf0f3; }
+  .solution-title { color: #687384; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .attachment-column { position: absolute; right: 12px; top: 62px; width: 54px; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .attachment-thumb { width: 42px; height: 42px; object-fit: cover; border: 1px solid #dce1e7; border-radius: 5px; cursor: pointer; background: #f3f5f8; }
+  .attachment-file { width: 42px; min-height: 42px; padding: 3px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9px; overflow-wrap: anywhere; }
+  .attachment-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .attachment-chip { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid #dce1e7; border-radius: 6px; max-width: 220px; font-size: 11px; }
+  .attachment-chip button { padding: 2px 5px; }
+  .attachment-tools { margin-top: 9px; }
+  .attachment-note { color: #758091; font-size: 11px; margin-top: 5px; }
+  .image-viewer { position: fixed; inset: 0; z-index: 20; background: #000b; display: flex; align-items: center; justify-content: center; padding: 25px; }
+  .image-viewer[hidden] { display: none; }
+  .image-viewer img { max-width: 92vw; max-height: 88vh; object-fit: contain; background: white; border-radius: 5px; }
+  .image-viewer .viewer-actions { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; }
   .history-toggle { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 400; cursor: pointer; white-space: nowrap; }
   .history-toggle input { width: 15px; height: 15px; margin: 0; cursor: pointer; }
   .history-time-button { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #687384; cursor: pointer; }
@@ -38,12 +57,20 @@
   .history-time-button:focus-visible { outline: 2px solid #1769aa; outline-offset: 2px; }
   .history-item.completed { border-color: #b8c8bc; }
   .history-item.completed .history-text { color: #687384; }
+  .history-item { padding-right: 78px; }
   .empty { color: #758091; }
   .history-clear { margin-top: 14px; }
   .danger { background: #c93636; border-color: #c93636; color: #fff; }
   .danger:hover { background: #aa2929; }
   .clear-confirm { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .clear-confirm[hidden] { display: none; }
+  @media (max-width: 560px) {
+    .history-meta { padding-right: 0; padding-top: 32px; }
+    .history-item { padding-right: 12px; }
+    .attachment-column { position: static; width: auto; flex-direction: row; justify-content: flex-start; margin-top: 10px; }
+    .history-toggles { gap: 6px; }
+    .waiting-badge { font-size: 10px; padding: 4px 6px; }
+  }
   @media (max-width: 480px) {
     body { padding: 10px; }
     .app { padding: 15px; }
@@ -85,6 +112,19 @@
         <button type="button" data-copy="problem" title="Копировать" tabindex="-1">⧉</button>
       </div>
     </div>
+    <div class="field">
+      <label for="solution">Решение</label>
+      <div class="input-copy">
+        <textarea id="solution" autocomplete="off" placeholder="Что было сделано для решения проблемы"></textarea>
+        <button type="button" data-copy="solution" title="Копировать" tabindex="-1">⧉</button>
+      </div>
+    </div>
+    <div class="field attachment-tools">
+      <label>Прикреплённые файлы</label>
+      <input id="fileInput" type="file" multiple>
+      <div id="formAttachments" class="attachment-list"></div>
+      <div class="attachment-note">Скриншоты можно вставлять через Ctrl + V в поля «Суть проблемы» и «Решение».</div>
+    </div>
     <div class="actions">
       <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
       <button type="button" id="cancelEdit" hidden>Отмена</button>
@@ -104,9 +144,13 @@
     </div>
   </div>
 </div>
+<div id="imageViewer" class="image-viewer" hidden><div class="viewer-actions"><button type="button" id="downloadViewer">Скачать</button><button type="button" id="closeViewer">Закрыть ✕</button></div><img id="viewerImage" alt="Просмотр вложения"></div>
 <script>
 const STORAGE_KEY = 'call_requests_v2';
-const fields = ['organization', 'clientName', 'lastDigits', 'problem'];
+const fields = ['organization', 'clientName', 'lastDigits', 'problem', 'solution'];
+let pendingFiles = [];
+let existingFiles = [];
+let removedFileIds = [];
 let editingId = null;
 const $ = id => document.getElementById(id);
 const value = id => $(id).value.trim();
@@ -129,6 +173,54 @@ document.querySelectorAll('[data-copy]').forEach(button => {
 $('lastDigits').addEventListener('input', event => {
   event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
 });
+const DB_NAME = 'call_requests_files';
+const DB_STORE = 'attachments';
+function openFilesDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(DB_STORE, { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function putFile(record) {
+  const db = await openFilesDB();
+  return new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(record); tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error); });
+}
+async function getFile(id) {
+  const db = await openFilesDB();
+  return new Promise((resolve, reject) => { const req = db.transaction(DB_STORE).objectStore(DB_STORE).get(id); req.onsuccess = () => { db.close(); resolve(req.result || null); }; req.onerror = () => reject(req.error); });
+}
+async function deleteFile(id) {
+  const db = await openFilesDB();
+  return new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).delete(id); tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error); });
+}
+async function deleteRequestFiles(item) { for (const file of (item.attachments || [])) await deleteFile(file.id).catch(() => {}); }
+function fileId() { return 'file-' + Date.now() + '-' + Math.random().toString(16).slice(2); }
+function queueFiles(fileList) {
+  [...fileList].forEach(file => pendingFiles.push({ id: fileId(), name: file.name || ('Скриншот_' + (pendingFiles.length + 1) + '.png'), type: file.type || 'application/octet-stream', size: file.size, blob: file }));
+  renderFormAttachments();
+}
+function renderFormAttachments() {
+  const host = $('formAttachments'); host.innerHTML = '';
+  [...existingFiles, ...pendingFiles].forEach(file => {
+    const chip = document.createElement('div'); chip.className = 'attachment-chip';
+    const name = document.createElement('span'); name.textContent = file.name; name.title = file.name;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.title = 'Убрать вложение';
+    remove.addEventListener('click', () => {
+      if (pendingFiles.some(x => x.id === file.id)) pendingFiles = pendingFiles.filter(x => x.id !== file.id);
+      else { existingFiles = existingFiles.filter(x => x.id !== file.id); removedFileIds.push(file.id); }
+      renderFormAttachments();
+    });
+    chip.append(name, remove); host.appendChild(chip);
+  });
+}
+async function saveAttachments(requestId) {
+  for (const id of removedFileIds) await deleteFile(id);
+  for (const file of pendingFiles) await putFile({ id: file.id, requestId, name: file.name, type: file.type, blob: file.blob });
+  return [...existingFiles, ...pendingFiles].map(({id,name,type,size}) => ({id,name,type,size}));
+}
+function resetAttachments() { pendingFiles = []; existingFiles = []; removedFileIds = []; $('fileInput').value = ''; renderFormAttachments(); }
 function loadItems() {
   try {
     const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -169,7 +261,8 @@ function formatItem(item) {
     'Организация: ' + (item.organization || ''),
     'Имя: ' + (item.clientName || ''),
     'Номер: ' + (item.lastDigits || ''),
-    'Суть проблемы: ' + (item.problem || '')
+    'Суть проблемы: ' + (item.problem || ''),
+    ...(item.solution ? ['Решение: ' + item.solution] : [])
   ].join('\n');
 }
 
@@ -240,6 +333,7 @@ function renderHistory() {
       if (!target) return;
       target.completed = completion.checked;
       target.completedAt = completion.checked ? new Date().toISOString() : null;
+      if (completion.checked) target.waitingReason = '';
       if (!completion.checked) target.includeTime = false;
       saveItems(current);
       renderHistory();
@@ -271,6 +365,15 @@ function renderHistory() {
       completionRow.appendChild(timeButton);
     }
 
+    if (item.waitingReason && !item.completed) {
+      const waiting = document.createElement('button'); waiting.type = 'button'; waiting.className = 'waiting-badge'; waiting.textContent = 'В ожидании'; waiting.title = item.waitingReason;
+      waiting.addEventListener('click', () => openWaitingEditor(card, item));
+      toggles.appendChild(waiting);
+    } else if (!item.completed) {
+      const waiting = document.createElement('button'); waiting.type = 'button'; waiting.className = 'waiting-badge'; waiting.textContent = 'В ожидании'; waiting.title = 'Указать причину ожидания';
+      waiting.addEventListener('click', () => openWaitingEditor(card, item));
+      toggles.appendChild(waiting);
+    }
     toggles.appendChild(completionRow);
 
     const meta = document.createElement('div');
@@ -279,6 +382,7 @@ function renderHistory() {
     const content = document.createElement('div');
     content.className = 'history-text';
     content.textContent = formatItem(item);
+    if (item.solution) { const solution = document.createElement('div'); solution.className = 'solution'; const title = document.createElement('div'); title.className = 'solution-title'; title.textContent = 'Решение'; const text = document.createElement('div'); text.className = 'history-text'; text.textContent = item.solution; solution.append(title, text); content.appendChild(solution); }
 
     const actions = document.createElement('div');
     actions.className = 'history-actions';
@@ -294,16 +398,38 @@ function renderHistory() {
     remove.textContent = 'Удалить';
     remove.addEventListener('click', () => {
       const current = loadItems();
-      current.splice(index, 1);
+      const removed = current.splice(index, 1)[0];
+      deleteRequestFiles(removed);
       saveItems(current);
       renderHistory();
     });
     actions.append(edit, copy, remove);
-    card.append(toggles, meta, content, actions);
+    card.append(toggles, meta, content);
+    if (item.attachments && item.attachments.length) { const column = document.createElement('div'); column.className = 'attachment-column'; item.attachments.forEach(async info => { const record = await getFile(info.id).catch(() => null); if (!record) return; if (record.type && record.type.startsWith('image/')) { const img = document.createElement('img'); img.className = 'attachment-thumb'; img.alt = info.name; const url = URL.createObjectURL(record.blob); img.src = url; img.addEventListener('click', () => showImage(url, record)); column.appendChild(img); } else { const link = document.createElement('button'); link.className = 'attachment-file'; link.type = 'button'; link.textContent = info.name; link.title = 'Скачать ' + info.name; link.addEventListener('click', () => downloadFile(record)); column.appendChild(link); } }); card.appendChild(column); }
+    card.appendChild(actions);
     host.appendChild(card);
   });
 }
 
+function openWaitingEditor(card, item) {
+  const old = card.querySelector('.waiting-pop'); if (old) { old.remove(); return; }
+  const pop = document.createElement('div'); pop.className = 'waiting-pop';
+  const title = document.createElement('strong'); title.textContent = 'Причина ожидания';
+  const area = document.createElement('textarea'); area.placeholder = 'Напишите причину ожидания'; area.value = item.waitingReason || '';
+  const buttons = document.createElement('div'); buttons.className = 'waiting-actions';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Отмена'; cancel.addEventListener('click', () => pop.remove());
+  const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Удалить ожидание'; remove.hidden = !item.waitingReason; remove.addEventListener('click', () => { const all = loadItems(); const target = all.find(x => x.id === item.id); if (target) { target.waitingReason = ''; saveItems(all); } renderHistory(); });
+  const done = document.createElement('button'); done.type = 'button'; done.className = 'primary'; done.textContent = 'Готово'; done.addEventListener('click', () => { if (!area.value.trim()) { area.focus(); return; } const all = loadItems(); const target = all.find(x => x.id === item.id); if (target && !target.completed) { target.waitingReason = area.value.trim(); saveItems(all); } renderHistory(); });
+  buttons.append(cancel, remove, done); pop.append(title, area, buttons); card.appendChild(pop); area.focus();
+}
+let viewerDownload = null;
+function showImage(url, record) { $('viewerImage').src = url; viewerDownload = record || null; $('imageViewer').hidden = false; }
+function downloadFile(record) { const url = URL.createObjectURL(record.blob); const a = document.createElement('a'); a.href = url; a.download = record.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+$('closeViewer').addEventListener('click', () => { $('imageViewer').hidden = true; $('viewerImage').src = ''; viewerDownload = null; });
+$('downloadViewer').addEventListener('click', () => { if (viewerDownload) downloadFile(viewerDownload); });
+$('imageViewer').addEventListener('click', e => { if (e.target === $('imageViewer')) $('closeViewer').click(); });
+$('fileInput').addEventListener('change', e => { queueFiles(e.target.files); e.target.value = ''; });
+['problem','solution'].forEach(id => $(id).addEventListener('paste', e => { const items = [...(e.clipboardData?.items || [])]; const images = items.filter(x => x.kind === 'file' && x.type.startsWith('image/')).map(x => x.getAsFile()).filter(Boolean); if (images.length) { e.preventDefault(); queueFiles(images.map((f,i) => new File([f], 'Скриншот_' + (pendingFiles.length + i + 1) + '.png', {type:f.type}))); } }));
 function setEditMode(item) {
   editingId = item ? item.id : null;
   $('submitButton').textContent = item ? 'Сохранить изменения' : 'Сохранить заявку';
@@ -312,6 +438,7 @@ function setEditMode(item) {
 
 function startEdit(item) {
   fields.forEach(id => $(id).value = item[id] || '');
+  existingFiles = [...(item.attachments || [])]; pendingFiles = []; removedFileIds = []; renderFormAttachments();
   setEditMode(item);
   $('organization').focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -319,6 +446,7 @@ function startEdit(item) {
 function cancelEdit() {
   setEditMode(null);
   fields.forEach(id => $(id).value = '');
+  resetAttachments();
 }
 
 $('callForm').addEventListener('submit', event => {
@@ -327,24 +455,25 @@ $('callForm').addEventListener('submit', event => {
     organization: value('organization'),
     clientName: value('clientName'),
     lastDigits: value('lastDigits'),
-    problem: value('problem')
+    problem: value('problem'),
+    solution: value('solution')
   };
 
-  if (!data.organization && !data.clientName && !data.lastDigits && !data.problem) return;
+  if (!Object.values(data).some(Boolean) && !pendingFiles.length && !existingFiles.length) return;
   const items = loadItems();
+  const requestId = editingId || ('request-' + Date.now() + '-' + Math.random().toString(16).slice(2));
   if (editingId) {
     const index = items.findIndex(item => item.id === editingId);
-    if (index !== -1) items[index] = { ...items[index], ...data };
+    if (index !== -1) items[index] = { ...items[index], ...data, id: requestId };
     else {
-      items.unshift({ ...data, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
+      items.unshift({ ...data, id: requestId, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
     }
   } else {
-    items.unshift({ ...data, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
+    items.unshift({ ...data, id: requestId, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
   }
 
-  saveItems(items);
-  cancelEdit();
-  renderHistory();
+  const target = items.find(x => x.id === requestId);
+  saveAttachments(requestId).then(attachments => { if (target) target.attachments = attachments; saveItems(items); cancelEdit(); renderHistory(); }).catch(() => { saveItems(items); cancelEdit(); renderHistory(); alert('Не удалось сохранить вложения. Проверьте свободное место в хранилище браузера.'); });
 });
 
 $('cancelEdit').addEventListener('click', cancelEdit);
@@ -357,6 +486,7 @@ $('cancelClearHistory').addEventListener('click', () => {
   $('clearHistory').hidden = false;
 });
 $('confirmClearHistory').addEventListener('click', () => {
+  loadItems().forEach(deleteRequestFiles);
   saveItems([]);
   // Сохраняем текущие значения формы, но завершаем режим редактирования удалённой заявки.
   setEditMode(null);
@@ -369,12 +499,13 @@ $('copyAll').addEventListener('click', () => {
     organization: value('organization'),
     clientName: value('clientName'),
     lastDigits: value('lastDigits'),
-    problem: value('problem')
+    problem: value('problem'), solution: value('solution')
   }));
 });
 
 $('clearForm').addEventListener('click', () => {
   fields.forEach(id => $(id).value = '');
+  resetAttachments();
 });
 
 renderHistory();
