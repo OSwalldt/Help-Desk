@@ -1,10 +1,22 @@
-import { loadItems, saveItems } from './storage.js';
+
+import { loadItems, saveItems, createTicketInfo } from './storage.js';
 
 const fields = ['organization', 'clientName', 'lastDigits', 'problem'];
 let editingId = null;
 
 const $ = id => document.getElementById(id);
 const value = id => $(id).value.trim();
+
+function createNewItem(data) {
+  return {
+    ...data,
+    ...createTicketInfo(data.lastDigits),
+    completed: false,
+    completedAt: null,
+    includeTime: false,
+    date: new Date().toLocaleString('ru-RU')
+  };
+}
 
 function setEditMode(item) {
   editingId = item ? item.id : null;
@@ -26,11 +38,12 @@ function startEdit(item) {
 
 export function initForm(onChange) {
   $('lastDigits').addEventListener('input', event => {
-    event.target.value = event.target.value.replace(/\\D/g, '').slice(0, 4);
+    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
   });
 
   $('callForm').addEventListener('submit', event => {
     event.preventDefault();
+
     const data = {
       organization: value('organization'),
       clientName: value('clientName'),
@@ -39,15 +52,19 @@ export function initForm(onChange) {
     };
 
     if (!data.organization && !data.clientName && !data.lastDigits && !data.problem) return;
+
     const items = loadItems();
+
     if (editingId) {
       const index = items.findIndex(item => item.id === editingId);
-      if (index !== -1) items[index] = { ...items[index], ...data };
-      else {
-        items.unshift({ ...data, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
+
+      if (index !== -1) {
+        items[index] = { ...items[index], ...data };
+      } else {
+        items.unshift(createNewItem(data));
       }
     } else {
-      items.unshift({ ...data, completed: false, completedAt: null, includeTime: false, date: new Date().toLocaleString('ru-RU') });
+      items.unshift(createNewItem(data));
     }
 
     saveItems(items);
@@ -56,6 +73,7 @@ export function initForm(onChange) {
   });
 
   $('cancelEdit').addEventListener('click', cancelEdit);
+
   $('clearForm').addEventListener('click', () => {
     fields.forEach(id => $(id).value = '');
   });
@@ -64,10 +82,12 @@ export function initForm(onChange) {
     $('clearConfirm').hidden = false;
     $('clearHistory').hidden = true;
   });
+
   $('cancelClearHistory').addEventListener('click', () => {
     $('clearConfirm').hidden = true;
     $('clearHistory').hidden = false;
   });
+
   $('confirmClearHistory').addEventListener('click', () => {
     saveItems([]);
     // Сохраняем текущие значения формы, но завершаем режим редактирования удалённой заявки.
