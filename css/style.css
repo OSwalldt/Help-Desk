@@ -987,3 +987,206 @@ button:disabled {
 :root[data-theme="dark"] .waiting-dialog-error {
   color: #FF9B9B;
 }
+
+
+/* Имперское предупреждение перед активацией тёмной темы */
+.imperial-warning-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 22px;
+  background: #080B12D9;
+  backdrop-filter: blur(5px);
+}
+
+.imperial-warning {
+  position: relative;
+  width: min(100%, 590px);
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 25px 30px 24px;
+  border: 2px solid #9A783D;
+  outline: 1px solid #4B3921;
+  outline-offset: -7px;
+  background: linear-gradient(155deg, #211D19, #11151D 58%, #1B1715);
+  color: #E8DFC9;
+  text-align: center;
+  box-shadow: 0 22px 80px #000000A6;
+}
+
+.imperial-warning-topline {
+  color: #C5A66B;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.imperial-aquila {
+  width: min(100%, 220px);
+  margin: 12px auto 5px;
+  filter: drop-shadow(0 3px 8px #000000A0);
+}
+
+.imperial-aquila svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.imperial-warning-kicker {
+  color: #D8BD83;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.imperial-warning-ordo {
+  margin-top: 6px;
+  color: #A99B82;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.imperial-warning h2 {
+  margin: 20px 0 10px;
+  color: #E6C987;
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.imperial-warning-lead {
+  margin: 0 auto 17px;
+  max-width: 470px;
+  color: #E4DDCF;
+  line-height: 1.6;
+}
+
+.imperial-warning-decree {
+  padding: 15px 17px;
+  border: 1px solid #76513D;
+  background: #381D1BCC;
+  text-align: left;
+}
+
+.imperial-warning-decree strong {
+  color: #E1A08C;
+  font-size: 11px;
+  letter-spacing: .8px;
+}
+
+.imperial-warning-decree p {
+  margin: 8px 0 0;
+  color: #E5D5C9;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.imperial-warning-seal {
+  margin: 18px 0;
+  color: #C8AD76;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.imperial-warning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.imperial-warning-actions button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+
+.imperial-accept {
+  border: 1px solid #B89552;
+  background: #75552A;
+  color: #FFF2D4;
+}
+
+.imperial-accept:hover {
+  background: #8C6936;
+}
+
+.imperial-refuse {
+  border: 1px solid #6B6460;
+  background: #292B30;
+  color: #D7D1C8;
+}
+
+.imperial-refuse:hover {
+  background: #3A3B40;
+}
+
+.imperial-warning-actions button:focus-visible {
+  outline: 2px solid #E6C987;
+  outline-offset: 3px;
+}
+
+/* Звезда Хаоса — фоновый знак в тёмной теме */
+:root[data-theme="dark"] body {
+  position: relative;
+  background-color: #111722;
+}
+
+:root[data-theme="dark"] body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+  background-image: url("../assets/chaos-star.svg");
+  background-repeat: no-repeat;
+  background-position: center 54%;
+  background-size: min(76vw, 920px);
+  opacity: .20;
+}
+
+:root[data-theme="dark"] .app {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+@media (max-width: 520px) {
+  .imperial-warning-backdrop {
+    padding: 10px;
+  }
+
+  .imperial-warning {
+    max-height: calc(100vh - 20px);
+    padding: 22px 18px;
+  }
+
+  .imperial-warning h2 {
+    font-size: 19px;
+  }
+
+  .imperial-warning-actions {
+    flex-direction: column;
+  }
+
+  .imperial-warning-actions button {
+    width: 100%;
+  }
+
+  :root[data-theme="dark"] body::before {
+    background-size: min(105vw, 600px);
+    opacity: .16;
+  }
+}
