@@ -1261,18 +1261,13 @@ button:disabled {
   position: absolute;
   top: 0;
   left: 0;
-  width: 5px;
-  height: 5px;
+  width: var(--particle-size, 5px);
+  height: var(--particle-size, 5px);
   border-radius: 50%;
   background: var(--particle-color, currentColor);
   opacity: 0;
   box-shadow: 0 0 5px 1px var(--particle-color, currentColor);
-  animation: copy-firework-burst var(--particle-duration, 340ms) ease-out var(--particle-delay, 430ms) forwards;
-}
-
-.copy-burst-particle:nth-child(3n) {
-  width: 4px;
-  height: 4px;
+  animation: copy-firework-burst var(--particle-duration, 340ms) ease-out var(--particle-delay, 370ms) forwards;
 }
 
 @keyframes copy-check-launch {
@@ -1297,11 +1292,11 @@ button:disabled {
 @keyframes copy-firework-burst {
   0% {
     opacity: 1;
-    transform: translate(0, -39px) scale(1.15);
+    transform: translate(-2.5px, -31px) scale(1.15);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--particle-x), calc(-39px + var(--particle-y))) scale(.1);
+    transform: translate(calc(-2.5px + var(--particle-x)), calc(-31px + var(--particle-y))) scale(.1);
   }
 }
 
