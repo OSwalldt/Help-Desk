@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -34,14 +33,9 @@
     </header>
 
     <main class="app-content">
-
       <section class="form-section">
-        <div class="section-heading">
-          <h2>Новая заявка</h2>
-        </div>
-
+        <div class="section-heading"><h2>Новая заявка</h2></div>
         <form id="callForm" autocomplete="off">
-
           <div class="field">
             <label for="organization">Организация</label>
             <div class="input-copy">
@@ -49,7 +43,6 @@
               <button type="button" data-copy="organization" title="Копировать" tabindex="-1">⧉</button>
             </div>
           </div>
-
           <div class="name-row field">
             <div>
               <label for="clientName">Имя клиента</label>
@@ -58,16 +51,14 @@
                 <button type="button" data-copy="clientName" title="Копировать" tabindex="-1">⧉</button>
               </div>
             </div>
-
             <div>
               <label for="lastDigits">Номер</label>
               <div class="input-copy">
-                <input id="lastDigits" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="1234">
+                <input id="lastDigits" autocomplete="off" inputmode="numeric" placeholder="Полный номер телефона">
                 <button type="button" data-copy="lastDigits" title="Копировать" tabindex="-1">⧉</button>
               </div>
             </div>
           </div>
-
           <div class="field">
             <label for="problem">Суть проблемы</label>
             <div class="input-copy">
@@ -75,53 +66,33 @@
               <button type="button" data-copy="problem" title="Копировать" tabindex="-1">⧉</button>
             </div>
           </div>
-
           <div class="actions">
             <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
             <button type="button" id="cancelEdit" hidden>Отмена</button>
             <button type="button" id="copyAll">Копировать всё</button>
             <button type="button" id="clearForm">Очистить поля</button>
           </div>
-
         </form>
       </section>
-
       <section class="history-section">
-        <div class="section-heading">
-          <h2>История заявок</h2>
-        </div>
-
+        <div class="section-heading"><h2>История заявок</h2></div>
         <div class="history-toolbar"></div>
-
         <div class="history-board">
           <section class="history-column" aria-labelledby="headingInProgress">
-            <div class="history-column-heading">
-              <h3 id="headingInProgress">В работе</h3>
-              <span class="history-tab-count" id="countInProgress">0</span>
-            </div>
+            <div class="history-column-heading"><h3 id="headingInProgress">В работе</h3><span class="history-tab-count" id="countInProgress">0</span></div>
             <div class="history-column-list" id="historyInProgress"></div>
           </section>
-
           <section class="history-column" aria-labelledby="headingWaiting">
-            <div class="history-column-heading">
-              <h3 id="headingWaiting">Ожидание</h3>
-              <span class="history-tab-count" id="countWaiting">0</span>
-            </div>
+            <div class="history-column-heading"><h3 id="headingWaiting">Ожидание</h3><span class="history-tab-count" id="countWaiting">0</span></div>
             <div class="history-column-list" id="historyWaiting"></div>
           </section>
-
           <section class="history-column" aria-labelledby="headingCompleted">
-            <div class="history-column-heading">
-              <h3 id="headingCompleted">Выполнено</h3>
-              <span class="history-tab-count" id="countCompleted">0</span>
-            </div>
+            <div class="history-column-heading"><h3 id="headingCompleted">Выполнено</h3><span class="history-tab-count" id="countCompleted">0</span></div>
             <div class="history-column-list" id="historyCompleted"></div>
           </section>
         </div>
-
         <div class="history-clear">
           <button type="button" id="clearHistory" class="danger">Удалить историю заявок</button>
-
           <div id="clearConfirm" class="clear-confirm" hidden>
             <span>Точно удалить историю заявок?</span>
             <button type="button" id="confirmClearHistory" class="danger">ДА</button>
@@ -129,10 +100,8 @@
           </div>
         </div>
       </section>
-
     </main>
   </div>
-
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
