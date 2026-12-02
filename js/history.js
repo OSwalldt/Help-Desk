@@ -189,6 +189,8 @@ function showPhoneCopyEffect(button) {
   const check = document.createElement('span');
   check.className = 'copy-success-check';
   check.textContent = '✓';
+  const randomBetween = (min, max) => min + Math.random() * (max - min);
+  check.style.setProperty('--launch-angle', `${randomBetween(-9, 9).toFixed(1)}deg`);
   effect.appendChild(check);
 
   const particleDirections = [
@@ -199,7 +201,6 @@ function showPhoneCopyEffect(button) {
     '#65B8FF', '#4D91FF', '#78A9FF', '#F6C85F',
     '#FFD978', '#EFC15A', '#FFFFFF', '#55D6E8'
   ];
-  const randomBetween = (min, max) => min + Math.random() * (max - min);
   const burstRotation = randomBetween(-0.22, 0.22);
   let pendingAnimations = particleDirections.length + 1;
 
@@ -214,9 +215,9 @@ function showPhoneCopyEffect(button) {
     particle.style.setProperty('--particle-x', `${x.toFixed(1)}px`);
     particle.style.setProperty('--particle-y', `${y.toFixed(1)}px`);
     particle.style.setProperty('--particle-color', fireworkColors[Math.floor(Math.random() * fireworkColors.length)]);
-    particle.style.setProperty('--particle-size', `${randomBetween(3.5, 5.8).toFixed(1)}px`);
-    particle.style.setProperty('--particle-duration', `${randomBetween(280, 430).toFixed(0)}ms`);
-    particle.style.setProperty('--particle-delay', `${randomBetween(400, 430).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-size', `${randomBetween(5.5, 8).toFixed(1)}px`);
+    particle.style.setProperty('--particle-duration', `${randomBetween(750, 1050).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-delay', `${randomBetween(390, 430).toFixed(0)}ms`);
     effect.appendChild(particle);
   });
 
