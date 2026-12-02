@@ -30,6 +30,7 @@ function cancelEdit() {
 
 function startEdit(item) {
   fields.forEach(id => $(id).value = item[id] || '');
+  $('lastDigits').value = $('lastDigits').value.replace(/\D/g, '').slice(0, 11);
   setEditMode(item);
   $('organization').focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -37,7 +38,7 @@ function startEdit(item) {
 
 export function initForm(onChange) {
   $('lastDigits').addEventListener('input', event => {
-    event.target.value = event.target.value.replace(/\D/g, '');
+    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 11);
   });
 
   $('callForm').addEventListener('submit', event => {
@@ -46,7 +47,7 @@ export function initForm(onChange) {
     const data = {
       organization: value('organization'),
       clientName: value('clientName'),
-      lastDigits: value('lastDigits').replace(/\D/g, ''),
+      lastDigits: value('lastDigits').replace(/\D/g, '').slice(0, 11),
       problem: value('problem')
     };
 
