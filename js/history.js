@@ -179,6 +179,41 @@ function updateColumnCounts(items) {
 
 let currentStartEdit = null;
 
+function showPhoneCopyEffect(button) {
+  button.querySelector('.copy-success-effect')?.remove();
+
+  const effect = document.createElement('span');
+  effect.className = 'copy-success-effect';
+  effect.setAttribute('aria-hidden', 'true');
+
+  const check = document.createElement('span');
+  check.className = 'copy-success-check';
+  check.textContent = '✓';
+  effect.appendChild(check);
+
+  const particleDirections = [
+    ['-13px', '-12px'],
+    ['-7px', '-19px'],
+    ['2px', '-16px'],
+    ['11px', '-12px'],
+    ['15px', '-3px'],
+    ['-15px', '-2px']
+  ];
+
+  particleDirections.forEach(([x, y]) => {
+    const particle = document.createElement('span');
+    particle.className = 'copy-burst-particle';
+    particle.style.setProperty('--particle-x', x);
+    particle.style.setProperty('--particle-y', y);
+    effect.appendChild(particle);
+  });
+
+  button.appendChild(effect);
+  effect.addEventListener('animationend', event => {
+    if (event.animationName === 'copy-check-flight') effect.remove();
+  });
+}
+
 function createHistoryCard(item, startEdit) {
   const card = document.createElement('div');
   card.className = 'history-item';
@@ -281,7 +316,10 @@ function createHistoryCard(item, startEdit) {
     phoneButton.textContent = item.lastDigits;
     phoneButton.title = 'Нажмите, чтобы скопировать номер';
     phoneButton.setAttribute('aria-label', 'Скопировать номер ' + item.lastDigits);
-    phoneButton.addEventListener('click', () => copyText(item.lastDigits));
+    phoneButton.addEventListener('click', async () => {
+      await copyText(item.lastDigits);
+      showPhoneCopyEffect(phoneButton);
+    });
     content.appendChild(phoneButton);
   }
 
