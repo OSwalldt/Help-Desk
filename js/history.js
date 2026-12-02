@@ -256,29 +256,37 @@ export function renderHistory(startEdit) {
 
     completionRow.append(waitingButton, completionLabel);
 
-    if (item.completed || item.completionPending) {
-      const timeButton = createIconButton(
-        'history-time-button' + (item.includeTime ? ' active' : ''),
-        'Учитывать время в отчёте',
-        clockIcon,
-        () => {
-          const current = loadItems();
-          const target = current.find(entry => entry.id === item.id);
+    const isCompleted = !!item.completed || !!item.completionPending;
 
-          if (!target || (!target.completed && !target.completionPending)) {
-            return;
-          }
+    const timeButton = createIconButton(
+      'history-time-button' + (item.includeTime ? ' active' : ''),
+      'Учитывать время в отчёте',
+      clockIcon,
+      () => {
+        const current = loadItems();
+        const target = current.find(entry => entry.id === item.id);
 
-          target.includeTime = !target.includeTime;
-
-          saveItems(current);
-          renderHistory(startEdit);
+        if (!target || (!target.completed && !target.completionPending)) {
+          return;
         }
-      );
 
-      timeButton.setAttribute('aria-pressed', String(!!item.includeTime));
-      completionRow.appendChild(timeButton);
+        target.includeTime = !target.includeTime;
+
+        saveItems(current);
+        renderHistory(startEdit);
+      }
+    );
+
+    timeButton.setAttribute('aria-pressed', String(!!item.includeTime));
+
+    if (!isCompleted) {
+      timeButton.disabled = true;
+      timeButton.style.visibility = 'hidden';
+      timeButton.tabIndex = -1;
+      timeButton.setAttribute('aria-hidden', 'true');
     }
+
+    completionRow.appendChild(timeButton);
 
     toggles.appendChild(completionRow);
 
