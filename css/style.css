@@ -1247,13 +1247,15 @@ button:disabled {
   justify-content: center;
   width: 19px;
   height: 19px;
-  border: 1.5px solid currentColor;
+  border: 1.5px solid #F6C85F;
   border-radius: 50%;
-  background: var(--white);
+  background: linear-gradient(135deg, #287FD1 0%, #397FC0 48%, #D7A83D 100%);
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
-  box-shadow: 0 1px 5px #00000028, 0 0 7px currentColor;
+  text-shadow: 0 1px 2px #14253A;
+  box-shadow: 0 1px 7px #00000038, 0 0 10px #65B8FF, 0 0 16px #F6C85F;
   animation: copy-check-launch 520ms cubic-bezier(.18,.72,.28,1) forwards;
 }
 
@@ -1266,26 +1268,26 @@ button:disabled {
   border-radius: 50%;
   background: var(--particle-color, currentColor);
   opacity: 0;
-  box-shadow: 0 0 5px 1px var(--particle-color, currentColor);
+  box-shadow: 0 0 7px 2px var(--particle-color, currentColor), 0 0 15px 4px var(--particle-color, currentColor), 0 0 24px 5px #FFFFFF70;
   animation: copy-firework-burst var(--particle-duration, 340ms) ease-out var(--particle-delay, 370ms) forwards;
 }
 
 @keyframes copy-check-launch {
   0% {
     opacity: 0;
-    transform: translate(-50%, 0) scale(.35);
+    transform: translate(-50%, 0) rotate(var(--launch-angle, 0deg)) scale(.35);
   }
   18% {
     opacity: 1;
-    transform: translate(-50%, -10px) scale(1.12);
+    transform: translate(-50%, -10px) rotate(var(--launch-angle, 0deg)) scale(1.12);
   }
   72% {
     opacity: 1;
-    transform: translate(-50%, -36px) scale(1);
+    transform: translate(-50%, -36px) rotate(var(--launch-angle, 0deg)) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -42px) scale(.35);
+    transform: translate(-50%, -42px) rotate(var(--launch-angle, 0deg)) scale(.35);
   }
 }
 
