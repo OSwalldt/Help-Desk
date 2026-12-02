@@ -136,7 +136,7 @@ label {
 
 .name-row {
   display: grid;
-  grid-template-columns: minmax(0, 13fr) minmax(105px, 7fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1190,4 +1190,31 @@ button:disabled {
 /* В тёмной теме фон остаётся чистым: никаких декоративных изображений */
 :root[data-theme="dark"] body::before {
   content:none;
+}
+
+
+/* Кликабельный номер телефона в карточке заявки */
+.history-phone-copy {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.history-phone-copy:hover {
+  background: transparent;
+  color: var(--navy);
+  text-decoration-style: solid;
+}
+
+:root[data-theme="dark"] .history-phone-copy:hover {
+  color: #D8C6AA;
 }
