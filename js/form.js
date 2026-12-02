@@ -1,4 +1,3 @@
-
 import { loadItems, saveItems, createTicketInfo } from './storage.js';
 
 const fields = ['organization', 'clientName', 'lastDigits', 'problem'];
@@ -38,7 +37,7 @@ function startEdit(item) {
 
 export function initForm(onChange) {
   $('lastDigits').addEventListener('input', event => {
-    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
+    event.target.value = event.target.value.replace(/\D/g, '');
   });
 
   $('callForm').addEventListener('submit', event => {
@@ -47,7 +46,7 @@ export function initForm(onChange) {
     const data = {
       organization: value('organization'),
       clientName: value('clientName'),
-      lastDigits: value('lastDigits'),
+      lastDigits: value('lastDigits').replace(/\D/g, ''),
       problem: value('problem')
     };
 
