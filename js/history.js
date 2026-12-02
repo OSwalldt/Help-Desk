@@ -192,21 +192,22 @@ function showPhoneCopyEffect(button) {
   effect.appendChild(check);
 
   const particleDirections = [
-    ['0px', '-18px'],
-    ['13px', '-13px'],
-    ['19px', '0px'],
-    ['13px', '13px'],
-    ['0px', '18px'],
-    ['-13px', '13px'],
-    ['-19px', '0px'],
-    ['-13px', '-13px']
+    ['0px', '-18px', '#65B8FF'],
+    ['13px', '-13px', '#F6C85F'],
+    ['19px', '0px', '#4D91FF'],
+    ['13px', '13px', '#FFD978'],
+    ['0px', '18px', '#FFFFFF'],
+    ['-13px', '13px', '#55D6E8'],
+    ['-19px', '0px', '#EFC15A'],
+    ['-13px', '-13px', '#78A9FF']
   ];
 
-  particleDirections.forEach(([x, y]) => {
+  particleDirections.forEach(([x, y, color]) => {
     const particle = document.createElement('span');
     particle.className = 'copy-burst-particle';
     particle.style.setProperty('--particle-x', x);
     particle.style.setProperty('--particle-y', y);
+    particle.style.setProperty('--particle-color', color);
     effect.appendChild(particle);
   });
 
