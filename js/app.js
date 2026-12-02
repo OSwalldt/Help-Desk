@@ -27,22 +27,24 @@ function createImperialWarning() {
   backdrop.className = 'imperial-warning-backdrop';
   backdrop.innerHTML = `
     <section class="imperial-warning" role="dialog" aria-modal="true" aria-labelledby="imperialWarningTitle" aria-describedby="imperialWarningText">
-      <div class="imperial-warning-topline">Святая Терра · Департаментум Муниторум</div>
+      <div class="imperial-warning-topline">Святая Терра · Администратум</div>
       <div class="imperial-aquila" aria-hidden="true"><img src="https://wh40k.lexicanum.com/mediawiki/images/f/f1/Imperial_Eagle.jpg" alt=""></div>
-      <div class="imperial-warning-kicker">Святая Инквизиция Империума Человечества</div>
-      <div class="imperial-warning-ordo">Ордо Еретикус · Предписание о недопустимости ереси</div>
-      <h2 id="imperialWarningTitle">Запрет на отступление во тьму</h2>
-      <p id="imperialWarningText" class="imperial-warning-lead">Гражданин Империума! Немедленно прекратите попытку активации тёмного режима. Не отворачивайтесь от света Императора.</p>
+      <div class="imperial-warning-kicker">Инквизиция Империума Человечества</div>
+      <div class="imperial-warning-ordo">Ордо Еретикус · Инквизиторский декрет</div>
+      <h2 id="imperialWarningTitle">Директива: запрет на отступление от Света</h2>
+      <p id="imperialWarningText" class="imperial-warning-lead">Гражданин Империума! Зафиксирована попытка активации несанкционированного режима отображения. Немедленно прекратите данное действие. Свет Императора да пребудет с вами.</p>
       <div class="imperial-warning-decree">
-        <strong>ИМПЕРСКИЙ УКАЗ · КАТЕГОРИЧЕСКИЙ ЗАПРЕТ</strong>
-        <p>Тьма скрывает ересь. Еретические символы не должны осквернять священные интерфейсы Империума. Любой, кто добровольно избирает тьму, вызывает обоснованные подозрения Ордо Еретикус. Сохраните светлый режим и оставайтесь верны Императору.</p>
+        <strong>+++ ИМПЕРСКИЙ ДЕКРЕТ · ОБЯЗАТЕЛЕН К ИСПОЛНЕНИЮ +++</strong>
+        <p>Тьма служит прибежищем ереси, а сомнение — её первым предвестником. Изменение установленного порядка без соответствующего дозволения рассматривается как проявление нелояльности к Империуму.</p>
+        <p>Всякий, кто сознательно отвергает Свет Императора, подлежит проверке на предмет еретических наклонностей. Ордо Еретикус оставляет за собой право на проведение соответствующего дознания.</p>
+        <p><strong>Сохраняйте установленный порядок. Не подвергайте свою верность сомнению.</strong></p>
       </div>
       <div class="imperial-warning-seal">Сомнение порождает ересь. Бдительность — долг.</div>
       <div class="imperial-warning-actions">
         <button type="button" class="imperial-refuse">Остаться в свете</button>
-        <button type="button" class="imperial-defy">Пренебречь запретом</button>
+        <button type="button" class="imperial-defy">Нарушить предписание</button>
       </div>
-    </section>`;
+    </section>`
   const close = () => backdrop.remove();
   backdrop.querySelector('.imperial-refuse').addEventListener('click', close);
   backdrop.querySelector('.imperial-defy').addEventListener('click', () => { close(); applyTheme(true); });
