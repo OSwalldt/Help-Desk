@@ -79,48 +79,33 @@
           <h2>История заявок</h2>
         </div>
 
-        <div class="history-tabs" role="tablist" aria-label="Статусы заявок">
-          <button
-            type="button"
-            class="history-tab active"
-            id="tabInProgress"
-            data-status="inProgress"
-            role="tab"
-            aria-selected="true"
-            aria-controls="history"
-          >
-            <span>В работе</span>
-            <span class="history-tab-count" id="countInProgress">0</span>
-          </button>
+        <div class="history-toolbar"></div>
 
-          <button
-            type="button"
-            class="history-tab"
-            id="tabWaiting"
-            data-status="waiting"
-            role="tab"
-            aria-selected="false"
-            aria-controls="history"
-          >
-            <span>Ожидание</span>
-            <span class="history-tab-count" id="countWaiting">0</span>
-          </button>
+        <div class="history-board">
+          <section class="history-column" aria-labelledby="headingInProgress">
+            <div class="history-column-heading">
+              <h3 id="headingInProgress">В работе</h3>
+              <span class="history-tab-count" id="countInProgress">0</span>
+            </div>
+            <div class="history-column-list" id="historyInProgress"></div>
+          </section>
 
-          <button
-            type="button"
-            class="history-tab"
-            id="tabCompleted"
-            data-status="completed"
-            role="tab"
-            aria-selected="false"
-            aria-controls="history"
-          >
-            <span>Выполнено</span>
-            <span class="history-tab-count" id="countCompleted">0</span>
-          </button>
+          <section class="history-column" aria-labelledby="headingWaiting">
+            <div class="history-column-heading">
+              <h3 id="headingWaiting">Ожидание</h3>
+              <span class="history-tab-count" id="countWaiting">0</span>
+            </div>
+            <div class="history-column-list" id="historyWaiting"></div>
+          </section>
+
+          <section class="history-column" aria-labelledby="headingCompleted">
+            <div class="history-column-heading">
+              <h3 id="headingCompleted">Выполнено</h3>
+              <span class="history-tab-count" id="countCompleted">0</span>
+            </div>
+            <div class="history-column-list" id="historyCompleted"></div>
+          </section>
         </div>
-
-        <div id="history" role="tabpanel" aria-labelledby="tabInProgress"></div>
 
         <div class="history-clear">
           <button type="button" id="clearHistory" class="danger">Удалить историю заявок</button>
