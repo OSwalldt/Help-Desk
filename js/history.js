@@ -192,14 +192,14 @@ function showPhoneCopyEffect(button) {
   effect.appendChild(check);
 
   const particleDirections = [
-    ['0px', '-13px'],
-    ['9px', '-10px'],
-    ['13px', '0px'],
-    ['9px', '10px'],
-    ['0px', '13px'],
-    ['-9px', '10px'],
-    ['-13px', '0px'],
-    ['-9px', '-10px']
+    ['0px', '-18px'],
+    ['13px', '-13px'],
+    ['19px', '0px'],
+    ['13px', '13px'],
+    ['0px', '18px'],
+    ['-13px', '13px'],
+    ['-19px', '0px'],
+    ['-13px', '-13px']
   ];
 
   particleDirections.forEach(([x, y]) => {
