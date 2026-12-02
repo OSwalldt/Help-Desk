@@ -28,7 +28,7 @@ function createImperialWarning() {
   backdrop.innerHTML = `
     <section class="imperial-warning" role="dialog" aria-modal="true" aria-labelledby="imperialWarningTitle" aria-describedby="imperialWarningText">
       <div class="imperial-warning-topline">Святая Терра · Администратум</div>
-      <div class="imperial-aquila" aria-hidden="true"><img src="https://wh40k.lexicanum.com/mediawiki/images/f/f1/Imperial_Eagle.jpg" alt=""></div>
+      <div class="imperial-aquila" aria-hidden="true"><img src="assets/Imperial_Eagle.jpg" alt=""></div>
       <div class="imperial-warning-kicker">Инквизиция Империума Человечества</div>
       <div class="imperial-warning-ordo">Ордо Еретикус · Инквизиторский декрет</div>
       <h2 id="imperialWarningTitle">Директива: запрет на отступление от Света</h2>
