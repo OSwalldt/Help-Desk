@@ -1013,6 +1013,6 @@ button:disabled {
 
 /* Звезда Хаоса — восьмиконечный знак в тёмной теме */
 :root[data-theme="dark"] body{position:relative;background-color:#111722}
-:root[data-theme="dark"] body::before{position:fixed;inset:0;z-index:0;content:"";pointer-events:none;background-image:url("https://wh40k.lexicanum.com/mediawiki/images/8/8f/Chaos.png");background-repeat:no-repeat;background-position:center 54%;background-size:min(58vw,650px);background-color:transparent;background-blend-mode:multiply;filter:sepia(1) saturate(8) hue-rotate(315deg) brightness(.85);opacity:.24}
+:root[data-theme="dark"] body::before{position:fixed;inset:0;z-index:0;content:"";pointer-events:none;background-image:url("../H.png");background-repeat:no-repeat;background-position:center 54%;background-size:min(58vw,650px);background-color:transparent;background-blend-mode:multiply;filter:sepia(1) saturate(8) hue-rotate(315deg) brightness(.85);opacity:.24}
 :root[data-theme="dark"] .app{position:relative;z-index:1;background:transparent}
 @media(max-width:520px){.imperial-warning-backdrop{padding:10px}.imperial-warning{max-height:calc(100vh - 20px);padding:22px 18px}.imperial-warning h2{font-size:19px}.imperial-warning-actions{flex-direction:column}.imperial-warning-actions button{width:100%}.imperial-aquila{height:100px}:root[data-theme="dark"] body::before{background-size:min(90vw,450px);opacity:.18}}
