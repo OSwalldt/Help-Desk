@@ -18,8 +18,8 @@
   --status-progress-card: #CFE1FA;
   --status-waiting: #FFF3DF;
   --status-waiting-card: #F8E3BD;
-  --status-completed: #EEF0F3;
-  --status-completed-card: #DDE1E7;
+  --status-completed: #E5F5EC;
+  --status-completed-card: #CBEAD7;
 }
 
 body {
@@ -317,8 +317,8 @@ button:disabled {
 }
 
 .history-column:nth-child(3) .history-tab-count {
-  background: #DDE1E7;
-  color: #566170;
+  background: #D2EBDD;
+  color: #397454;
 }
 
 .history-column-list {
