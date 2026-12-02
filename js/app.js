@@ -80,7 +80,10 @@ function openDarkThemeCaptcha(onSuccess) {
     <div class="captcha-footnote">Форма 0-Б/Ночь. Рассмотрение заявления: от 3 до 5 рабочих полнолуний.</div>
   `;
 
-  const close = () => backdrop.remove();
+  const close = () => {
+    document.removeEventListener('keydown', handleEscape);
+    backdrop.remove();
+  };
   dialog.querySelector('#captchaCancel').addEventListener('click', close);
   backdrop.addEventListener('click', event => {
     if (event.target === backdrop) close();
@@ -118,10 +121,6 @@ function openDarkThemeCaptcha(onSuccess) {
     }
   };
   document.addEventListener('keydown', handleEscape);
-  backdrop.addEventListener('DOMNodeRemoved', () => {
-    document.removeEventListener('keydown', handleEscape);
-  }, { once: true });
-
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
   dialog.querySelector('#captchaSelect').focus();
