@@ -86,7 +86,7 @@ export function loadItems() {
 
         changed = true;
       } else {
-        const match = String(item.ticketNumber).match(/-(\\d+)$/);
+        const match = String(item.ticketNumber).match(/-(\d+)$/);
         const sequence = Number(item.ticketSequence) || (match ? Number(match[1]) : 0);
 
         if (!item.ticketPhone) {
