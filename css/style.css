@@ -1218,3 +1218,103 @@ button:disabled {
 :root[data-theme="dark"] .history-phone-copy:hover {
   color: #D8C6AA;
 }
+
+
+/* Анимация подтверждения копирования номера телефона */
+.history-phone-copy {
+  position: relative;
+  overflow: visible;
+}
+
+.copy-success-effect {
+  position: absolute;
+  z-index: 5;
+  top: -3px;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  color: var(--mint);
+}
+
+.copy-success-check {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 4px #00000020;
+  animation: copy-check-flight 720ms cubic-bezier(.22,.72,.28,1) forwards;
+}
+
+.copy-burst-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  animation: copy-particle-burst 230ms ease-out 480ms forwards;
+}
+
+.copy-burst-particle:nth-child(3n) {
+  width: 4px;
+  height: 4px;
+}
+
+@keyframes copy-check-flight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.35) rotate(-25deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(calc(-50% + 10px), -13px) scale(1.12) rotate(0);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(-50% + 24px), -5px) scale(1) rotate(12deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(calc(-50% + 29px), 9px) scale(.9) rotate(20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + 32px), 18px) scale(.25) rotate(30deg);
+  }
+}
+
+@keyframes copy-particle-burst {
+  0% {
+    opacity: 1;
+    transform: translate(29px, 9px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(29px + var(--particle-x)), calc(9px + var(--particle-y))) scale(.15);
+  }
+}
+
+:root[data-theme="dark"] .copy-success-effect {
+  color: #D8BD83;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-success-check,
+  .copy-burst-particle {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
