@@ -192,31 +192,30 @@ function showPhoneCopyEffect(button) {
   effect.appendChild(check);
 
   const particleDirections = [
-    [0, -18, '#65B8FF'],
-    [13, -13, '#F6C85F'],
-    [19, 0, '#4D91FF'],
-    [13, 13, '#FFD978'],
-    [0, 18, '#FFFFFF'],
-    [-13, 13, '#55D6E8'],
-    [-19, 0, '#EFC15A'],
-    [-13, -13, '#78A9FF']
+    [0, -18], [13, -13], [19, 0], [13, 13],
+    [0, 18], [-13, 13], [-19, 0], [-13, -13]
   ];
-
+  const fireworkColors = [
+    '#65B8FF', '#4D91FF', '#78A9FF', '#F6C85F',
+    '#FFD978', '#EFC15A', '#FFFFFF', '#55D6E8'
+  ];
   const randomBetween = (min, max) => min + Math.random() * (max - min);
+  const burstRotation = randomBetween(-0.22, 0.22);
 
-  particleDirections.forEach(([baseX, baseY, color]) => {
+  particleDirections.forEach(([baseX, baseY]) => {
     const particle = document.createElement('span');
-    const angle = Math.atan2(baseY, baseX) + randomBetween(-0.13, 0.13);
-    const distance = Math.hypot(baseX, baseY) * randomBetween(0.88, 1.12);
+    const angle = Math.atan2(baseY, baseX) + burstRotation + randomBetween(-0.28, 0.28);
+    const distance = Math.hypot(baseX, baseY) * randomBetween(0.76, 1.3);
     const x = Math.cos(angle) * distance;
     const y = Math.sin(angle) * distance;
 
     particle.className = 'copy-burst-particle';
     particle.style.setProperty('--particle-x', `${x.toFixed(1)}px`);
     particle.style.setProperty('--particle-y', `${y.toFixed(1)}px`);
-    particle.style.setProperty('--particle-color', color);
-    particle.style.setProperty('--particle-duration', `${randomBetween(300, 390).toFixed(0)}ms`);
-    particle.style.setProperty('--particle-delay', `${randomBetween(410, 455).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-color', fireworkColors[Math.floor(Math.random() * fireworkColors.length)]);
+    particle.style.setProperty('--particle-size', `${randomBetween(3.5, 5.8).toFixed(1)}px`);
+    particle.style.setProperty('--particle-duration', `${randomBetween(280, 430).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-delay', `${randomBetween(350, 390).toFixed(0)}ms`);
     effect.appendChild(particle);
   });
 
