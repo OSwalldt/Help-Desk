@@ -46,7 +46,7 @@ export function formatHistoryMeta(item) {
 
   let result = parts.join(' · ');
 
-  if (item.includeTime && item.completed && item.completedAt && created) {
+  if (item.includeTime && (item.completed || item.completionPending) && item.completedAt && created) {
     const completedAt = new Date(item.completedAt);
 
     if (!Number.isNaN(completedAt.getTime())) {
