@@ -1247,15 +1247,15 @@ button:disabled {
   justify-content: center;
   width: 19px;
   height: 19px;
-  border: 1.5px solid #F6C85F;
+  border: 1.5px solid #AFC1CE;
   border-radius: 50%;
-  background: linear-gradient(135deg, #287FD1 0%, #397FC0 48%, #D7A83D 100%);
+  background: linear-gradient(135deg, #687F91 0%, #7D93A2 52%, #9AA8AF 100%);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 1px 2px #14253A;
-  box-shadow: 0 1px 7px #00000038, 0 0 10px #65B8FF, 0 0 16px #F6C85F;
+  text-shadow: 0 1px 2px #344552;
+  box-shadow: 0 1px 6px #00000030, 0 0 7px #8CA9BE66;
   animation: copy-check-launch 520ms cubic-bezier(.18,.72,.28,1) forwards;
 }
 
@@ -1302,8 +1302,14 @@ button:disabled {
   }
 }
 
+:root[data-theme="dark"] .copy-success-check {
+  border-color: #9BAAB5;
+  background: linear-gradient(135deg, #536879 0%, #687D8B 52%, #83929B 100%);
+  box-shadow: 0 1px 6px #00000048, 0 0 7px #91A8B855;
+}
+
 :root[data-theme="dark"] .copy-success-effect {
-  color: #E8CB91;
+  color: #A9BBC8;
 }
 
 @media (prefers-reduced-motion: reduce) {
