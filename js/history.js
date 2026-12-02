@@ -192,22 +192,31 @@ function showPhoneCopyEffect(button) {
   effect.appendChild(check);
 
   const particleDirections = [
-    ['0px', '-18px', '#65B8FF'],
-    ['13px', '-13px', '#F6C85F'],
-    ['19px', '0px', '#4D91FF'],
-    ['13px', '13px', '#FFD978'],
-    ['0px', '18px', '#FFFFFF'],
-    ['-13px', '13px', '#55D6E8'],
-    ['-19px', '0px', '#EFC15A'],
-    ['-13px', '-13px', '#78A9FF']
+    [0, -18, '#65B8FF'],
+    [13, -13, '#F6C85F'],
+    [19, 0, '#4D91FF'],
+    [13, 13, '#FFD978'],
+    [0, 18, '#FFFFFF'],
+    [-13, 13, '#55D6E8'],
+    [-19, 0, '#EFC15A'],
+    [-13, -13, '#78A9FF']
   ];
 
-  particleDirections.forEach(([x, y, color]) => {
+  const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+  particleDirections.forEach(([baseX, baseY, color]) => {
     const particle = document.createElement('span');
+    const angle = Math.atan2(baseY, baseX) + randomBetween(-0.13, 0.13);
+    const distance = Math.hypot(baseX, baseY) * randomBetween(0.88, 1.12);
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
+
     particle.className = 'copy-burst-particle';
-    particle.style.setProperty('--particle-x', x);
-    particle.style.setProperty('--particle-y', y);
+    particle.style.setProperty('--particle-x', `${x.toFixed(1)}px`);
+    particle.style.setProperty('--particle-y', `${y.toFixed(1)}px`);
     particle.style.setProperty('--particle-color', color);
+    particle.style.setProperty('--particle-duration', `${randomBetween(300, 390).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-delay', `${randomBetween(410, 455).toFixed(0)}ms`);
     effect.appendChild(particle);
   });
 
