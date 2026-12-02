@@ -320,7 +320,7 @@ button:disabled {
   opacity: 0.4;
 }
 
-.refresh-history-button svg {
+.refresh-history-button img {
   display: block;
   width: 23px;
   height: 23px;
