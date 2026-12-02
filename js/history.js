@@ -201,6 +201,7 @@ function showPhoneCopyEffect(button) {
   ];
   const randomBetween = (min, max) => min + Math.random() * (max - min);
   const burstRotation = randomBetween(-0.22, 0.22);
+  let pendingAnimations = particleDirections.length + 1;
 
   particleDirections.forEach(([baseX, baseY]) => {
     const particle = document.createElement('span');
@@ -215,14 +216,17 @@ function showPhoneCopyEffect(button) {
     particle.style.setProperty('--particle-color', fireworkColors[Math.floor(Math.random() * fireworkColors.length)]);
     particle.style.setProperty('--particle-size', `${randomBetween(3.5, 5.8).toFixed(1)}px`);
     particle.style.setProperty('--particle-duration', `${randomBetween(280, 430).toFixed(0)}ms`);
-    particle.style.setProperty('--particle-delay', `${randomBetween(350, 390).toFixed(0)}ms`);
+    particle.style.setProperty('--particle-delay', `${randomBetween(400, 430).toFixed(0)}ms`);
     effect.appendChild(particle);
   });
 
-  button.appendChild(effect);
   effect.addEventListener('animationend', event => {
-    if (event.animationName === 'copy-check-flight') effect.remove();
+    if (event.target === effect) return;
+    pendingAnimations -= 1;
+    if (pendingAnimations === 0) effect.remove();
   });
+
+  button.appendChild(effect);
 }
 
 function createHistoryCard(item, startEdit) {
