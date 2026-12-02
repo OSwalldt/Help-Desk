@@ -268,7 +268,26 @@ function createHistoryCard(item, startEdit) {
 
   const content = document.createElement('div');
   content.className = 'history-text';
-  content.textContent = formatItem(item);
+  content.appendChild(document.createTextNode(
+    'Организация: ' + (item.organization || '') +
+    '\nИмя: ' + (item.clientName || '') +
+    '\nНомер: '
+  ));
+
+  if (item.lastDigits) {
+    const phoneButton = document.createElement('button');
+    phoneButton.type = 'button';
+    phoneButton.className = 'history-phone-copy';
+    phoneButton.textContent = item.lastDigits;
+    phoneButton.title = 'Нажмите, чтобы скопировать номер';
+    phoneButton.setAttribute('aria-label', 'Скопировать номер ' + item.lastDigits);
+    phoneButton.addEventListener('click', () => copyText(item.lastDigits));
+    content.appendChild(phoneButton);
+  }
+
+  content.appendChild(document.createTextNode(
+    '\nСуть проблемы: ' + (item.problem || '')
+  ));
 
   const actions = document.createElement('div');
   actions.className = 'history-actions';
