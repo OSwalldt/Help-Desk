@@ -1267,7 +1267,7 @@ button:disabled {
   background: var(--particle-color, currentColor);
   opacity: 0;
   box-shadow: 0 0 5px 1px var(--particle-color, currentColor);
-  animation: copy-firework-burst 340ms ease-out 430ms forwards;
+  animation: copy-firework-burst var(--particle-duration, 340ms) ease-out var(--particle-delay, 430ms) forwards;
 }
 
 .copy-burst-particle:nth-child(3n) {
