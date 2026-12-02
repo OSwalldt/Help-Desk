@@ -1011,8 +1011,183 @@ button:disabled {
 .imperial-defy:hover{background:#742B37}
 .imperial-warning-actions button:focus-visible{outline:2px solid #E6C987;outline-offset:3px}
 
-/* Звезда Хаоса — восьмиконечный знак в тёмной теме */
-:root[data-theme="dark"] body{position:relative;background-color:#111722}
-:root[data-theme="dark"] body::before{position:fixed;inset:0;z-index:0;content:"";pointer-events:none;background-image:url("../H.png");background-repeat:no-repeat;background-position:center 54%;background-size:min(58vw,650px);background-color:transparent;background-blend-mode:multiply;filter:sepia(1) saturate(8) hue-rotate(315deg) brightness(.85);opacity:.24}
-:root[data-theme="dark"] .app{position:relative;z-index:1;background:transparent}
-@media(max-width:520px){.imperial-warning-backdrop{padding:10px}.imperial-warning{max-height:calc(100vh - 20px);padding:22px 18px}.imperial-warning h2{font-size:19px}.imperial-warning-actions{flex-direction:column}.imperial-warning-actions button{width:100%}.imperial-aquila{height:100px}:root[data-theme="dark"] body::before{background-size:min(90vw,450px);opacity:.18}}
+/* Адаптация имперского предупреждения */
+@media(max-width:520px){.imperial-warning-backdrop{padding:10px}.imperial-warning{max-height:calc(100vh - 20px);padding:22px 18px}.imperial-warning h2{font-size:19px}.imperial-warning-actions{flex-direction:column}.imperial-warning-actions button{width:100%}.imperial-aquila{height:100px}}
+
+/* Сдержанная тёмная тема: графит, тёмный бордовый и состаренная латунь */
+:root[data-theme="dark"] {
+  --navy:#171923;
+  --slate:#292B37;
+  --light:#17191F;
+  --white:#22242D;
+  --mint:#B9A17A;
+  --blue:#B7A2A0;
+  --text:#E8E5E0;
+  --muted:#AAA6A1;
+  --border:#393640;
+  --danger:#B66B70;
+  --status-progress:#252A35;
+  --status-progress-card:#303642;
+  --status-waiting:#302B2C;
+  --status-waiting-card:#3D3436;
+  --status-completed:#272F2D;
+  --status-completed-card:#333D38;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app {
+  background:#17191F;
+  color:#E8E5E0;
+}
+
+:root[data-theme="dark"] .app-header {
+  background:linear-gradient(110deg,#211D25 0%,#29232B 58%,#302329 100%);
+  border-bottom:1px solid #554047;
+}
+
+:root[data-theme="dark"] .app-logo {
+  background:#3A3037;
+  color:#C2A77D;
+  border:1px solid #66504A;
+}
+
+:root[data-theme="dark"] .app-brand-text span {
+  color:#BDB3AE;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  border-color:#65515A;
+  background:#332A32;
+  color:#E7DED5;
+}
+
+:root[data-theme="dark"] .theme-toggle:hover {
+  border-color:#9A7B70;
+  background:#40323A;
+}
+
+:root[data-theme="dark"] .form-section {
+  background:#22242D;
+  border-color:#3D3B43;
+  box-shadow:0 5px 18px #00000020;
+}
+
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .waiting-dialog h2 {
+  color:#D8C6AA;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  border-color:#494650;
+  background:#191B22;
+  color:#E8E5E0;
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] textarea:focus {
+  border-color:#9B7C70;
+  box-shadow:0 0 0 3px #9B7C7028;
+}
+
+:root[data-theme="dark"] button:not(.primary):not(.danger):not(.theme-toggle):not(.waiting-dialog-cancel) {
+  border-color:#494650;
+  background:#2B2C35;
+  color:#E5E0DA;
+}
+
+:root[data-theme="dark"] button:not(:disabled):not(.primary):not(.danger):not(.theme-toggle):not(.waiting-dialog-cancel):hover {
+  border-color:#81716D;
+  background:#37343C;
+}
+
+:root[data-theme="dark"] .primary {
+  border-color:#80616A;
+  background:#59404A;
+  color:#F4EDE6;
+}
+
+:root[data-theme="dark"] .primary:hover {
+  border-color:#A17D7A;
+  background:#684A55;
+}
+
+:root[data-theme="dark"] .history-column {
+  border-color:#403E46;
+}
+
+:root[data-theme="dark"] .history-column-heading h3,
+:root[data-theme="dark"] .history-text {
+  color:#E8E5E0;
+}
+
+:root[data-theme="dark"] .history-column:nth-child(1) .history-column-heading h3 {
+  color:#B9C7D8;
+}
+
+:root[data-theme="dark"] .history-column:nth-child(2) .history-column-heading h3 {
+  color:#D0B99A;
+}
+
+:root[data-theme="dark"] .history-column:nth-child(3) .history-column-heading h3 {
+  color:#B7C9B9;
+}
+
+:root[data-theme="dark"] .history-tab-count,
+:root[data-theme="dark"] .history-column:nth-child(1) .history-tab-count,
+:root[data-theme="dark"] .history-column:nth-child(2) .history-tab-count,
+:root[data-theme="dark"] .history-column:nth-child(3) .history-tab-count {
+  background:#41404A;
+  color:#E8E1D8;
+}
+
+:root[data-theme="dark"] .history-meta {
+  color:#C0B9B3;
+}
+
+:root[data-theme="dark"] .history-action-button,
+:root[data-theme="dark"] .history-time-button {
+  color:#C2B9B2;
+}
+
+:root[data-theme="dark"] .history-action-button:hover,
+:root[data-theme="dark"] .history-time-button:hover {
+  background:#FFFFFF12;
+  color:#F3E8D8;
+}
+
+:root[data-theme="dark"] .history-action-delete:hover {
+  background:#54363B;
+  color:#F2D9D8;
+}
+
+:root[data-theme="dark"] .empty {
+  border-color:#514B50;
+  background:#FFFFFF06;
+  color:#C5BDB7;
+}
+
+:root[data-theme="dark"] .history-item {
+  box-shadow:0 2px 9px #00000022;
+}
+
+:root[data-theme="dark"] .waiting-dialog {
+  background:#24242C;
+  border-color:#49434A;
+}
+
+:root[data-theme="dark"] .waiting-dialog-cancel {
+  border-color:#76545A;
+  background:#3E2C32;
+  color:#EADBDD;
+}
+
+:root[data-theme="dark"] .waiting-dialog-cancel:hover {
+  background:#50363D;
+}
+
+/* В тёмной теме фон остаётся чистым: никаких декоративных изображений */
+:root[data-theme="dark"] body::before {
+  content:none;
+}
