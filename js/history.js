@@ -27,7 +27,6 @@ const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
 const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
 const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
-const refreshIcon = '<img src="assets/arrow-repeat.svg" alt="" aria-hidden="true">';
 
 const statuses = [
   { status: 'inProgress', countId: 'countInProgress', hostId: 'historyInProgress', empty: 'Заявок в работе пока нет.' },
@@ -39,42 +38,6 @@ function getItemStatus(item) {
   if (item.completed) return 'completed';
   if (item.waiting) return 'waiting';
   return 'inProgress';
-}
-
-function ensureHistoryToolbar() {
-  const toolbar = document.querySelector('.history-toolbar');
-  if (!toolbar) return null;
-
-  let refreshButton = document.getElementById('refreshHistory');
-
-  if (!refreshButton) {
-    refreshButton = createIconButton(
-      'refresh-history-button',
-      'Обновить заявки',
-      refreshIcon,
-      () => {
-        const current = loadItems();
-        let changed = false;
-
-        current.forEach(item => {
-          if (!item.completionPending) return;
-          item.completed = true;
-          item.completionPending = false;
-          item.waiting = false;
-          changed = true;
-        });
-
-        if (!changed) return;
-        saveItems(current);
-        renderHistory(currentStartEdit);
-      }
-    );
-
-    refreshButton.id = 'refreshHistory';
-    toolbar.appendChild(refreshButton);
-  }
-
-  return refreshButton;
 }
 
 function updateColumnCounts(items) {
@@ -89,10 +52,6 @@ function updateColumnCounts(items) {
     if (counter) counter.textContent = counts[status.status];
   });
 
-  const refreshButton = ensureHistoryToolbar();
-  if (refreshButton) {
-    refreshButton.disabled = !items.some(item => item.completionPending);
-  }
 }
 
 let currentStartEdit = null;
@@ -102,7 +61,6 @@ function createHistoryCard(item, startEdit) {
   card.className = 'history-item';
 
   if (item.completed) card.classList.add('completed');
-  if (item.completionPending) card.classList.add('completion-pending');
 
   const toggles = document.createElement('div');
   toggles.className = 'history-toggles';
@@ -140,7 +98,7 @@ function createHistoryCard(item, startEdit) {
 
   const completion = document.createElement('input');
   completion.type = 'checkbox';
-  completion.checked = !!item.completed || !!item.completionPending;
+  completion.checked = !!item.completed;
   completion.setAttribute('aria-label', 'Заявка выполнена');
 
   completion.addEventListener('change', () => {
@@ -149,7 +107,8 @@ function createHistoryCard(item, startEdit) {
     if (!target) return;
 
     if (completion.checked) {
-      target.completionPending = true;
+      target.completed = true;
+      target.completionPending = false;
       target.completedAt = new Date().toISOString();
       target.waiting = false;
     } else {
@@ -168,7 +127,7 @@ function createHistoryCard(item, startEdit) {
   completionLabel.append(completion, completionText);
   completionRow.append(waitingButton, completionLabel);
 
-  const isCompleted = !!item.completed || !!item.completionPending;
+  const isCompleted = !!item.completed;
   const timeButton = createIconButton(
     'history-time-button' + (item.includeTime ? ' active' : ''),
     'Учитывать время в отчёте',
@@ -176,7 +135,7 @@ function createHistoryCard(item, startEdit) {
     () => {
       const current = loadItems();
       const target = current.find(entry => entry.id === item.id);
-      if (!target || (!target.completed && !target.completionPending)) return;
+      if (!target || !target.completed) return;
 
       target.includeTime = !target.includeTime;
       saveItems(current);
@@ -234,6 +193,19 @@ export function renderHistory(startEdit) {
   currentStartEdit = startEdit;
 
   const items = loadItems();
+
+  // Переводим заявки, оставшиеся в старом отложенном состоянии, в обычный статус «Выполнено».
+  let migrated = false;
+  items.forEach(item => {
+    if (!item.completionPending) return;
+    item.completed = true;
+    item.completionPending = false;
+    item.waiting = false;
+    migrated = true;
+  });
+  if (migrated) saveItems(items);
+
+  document.querySelector('.history-toolbar')?.remove();
   document.getElementById('clearHistory').disabled = items.length === 0;
   updateColumnCounts(items);
 
