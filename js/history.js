@@ -35,8 +35,8 @@ const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
 
-// Одна стрелка по часовой стрелке без второго витка.
-const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.64 5.64A9 9 0 0 1 20 12"></path><path d="M4 12a9 9 0 0 0 14.36 6.36"></path></svg>';
+// Круговая иконка обновления с симметричными V-образными наконечниками.
+const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2A8.2 8.2 0 0 1 18 12"></path><path d="m14.8 9.2 3.2 2.8-3.2 2.8"></path><path d="M17.8 17.8A8.2 8.2 0 0 1 6 12"></path><path d="m9.2 9.2-3.2 2.8 3.2 2.8"></path></svg>';
 
 const statusTabs = [
   { status: 'inProgress', id: 'tabInProgress', countId: 'countInProgress' },
