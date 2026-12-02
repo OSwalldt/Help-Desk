@@ -1220,7 +1220,7 @@ button:disabled {
 }
 
 
-/* Анимация подтверждения копирования номера телефона */
+/* Фейерверк-подтверждение копирования номера телефона */
 .history-phone-copy {
   position: relative;
   overflow: visible;
@@ -1229,7 +1229,7 @@ button:disabled {
 .copy-success-effect {
   position: absolute;
   z-index: 5;
-  top: -3px;
+  top: -2px;
   left: 50%;
   width: 1px;
   height: 1px;
@@ -1253,57 +1253,53 @@ button:disabled {
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 1px 4px #00000020;
-  animation: copy-check-flight 720ms cubic-bezier(.22,.72,.28,1) forwards;
+  animation: copy-check-launch 520ms cubic-bezier(.18,.72,.28,1) forwards;
 }
 
 .copy-burst-particle {
   position: absolute;
   top: 0;
   left: 0;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: currentColor;
   opacity: 0;
-  animation: copy-particle-burst 230ms ease-out 480ms forwards;
+  animation: copy-firework-burst 300ms ease-out 430ms forwards;
 }
 
 .copy-burst-particle:nth-child(3n) {
-  width: 4px;
-  height: 4px;
+  width: 3px;
+  height: 3px;
 }
 
-@keyframes copy-check-flight {
+@keyframes copy-check-launch {
   0% {
     opacity: 0;
-    transform: translate(-50%, 0) scale(.35) rotate(-25deg);
+    transform: translate(-50%, 0) scale(.35);
   }
-  16% {
+  18% {
     opacity: 1;
-    transform: translate(calc(-50% + 10px), -13px) scale(1.12) rotate(0);
+    transform: translate(-50%, -10px) scale(1.12);
   }
-  55% {
+  72% {
     opacity: 1;
-    transform: translate(calc(-50% + 24px), -5px) scale(1) rotate(12deg);
-  }
-  78% {
-    opacity: 1;
-    transform: translate(calc(-50% + 29px), 9px) scale(.9) rotate(20deg);
+    transform: translate(-50%, -36px) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + 32px), 18px) scale(.25) rotate(30deg);
+    transform: translate(-50%, -42px) scale(.35);
   }
 }
 
-@keyframes copy-particle-burst {
+@keyframes copy-firework-burst {
   0% {
     opacity: 1;
-    transform: translate(29px, 9px) scale(1);
+    transform: translate(0, -39px) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(calc(29px + var(--particle-x)), calc(9px + var(--particle-y))) scale(.15);
+    transform: translate(var(--particle-x), calc(-39px + var(--particle-y))) scale(.15);
   }
 }
 
