@@ -1264,9 +1264,9 @@ button:disabled {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--particle-color, currentColor);
   opacity: 0;
-  box-shadow: 0 0 5px 1px currentColor;
+  box-shadow: 0 0 5px 1px var(--particle-color, currentColor);
   animation: copy-firework-burst 340ms ease-out 430ms forwards;
 }
 
