@@ -523,6 +523,10 @@ button:disabled {
   color: #1769AA;
 }
 
+.history-waiting-button.active {
+  color: #A66B1F;
+}
+
 .history-time-button svg {
   display: block;
   width: 16px;
@@ -683,5 +687,99 @@ button:disabled {
   .history-actions {
     right: 9px;
     bottom: 8px;
+  }
+}
+
+
+/* Окно управления ожиданием */
+
+.waiting-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #202B3B80;
+}
+
+.waiting-dialog {
+  width: min(100%, 440px);
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 12px 40px #00000024;
+}
+
+.waiting-dialog h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 18px;
+}
+
+.waiting-dialog-description {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.waiting-dialog-label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.waiting-dialog-input {
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+}
+
+.waiting-dialog-error {
+  min-height: 18px;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.waiting-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.waiting-dialog-cancel {
+  margin-right: auto;
+  border-color: #E7B8B8;
+  background: #FBEEEE;
+  color: var(--danger);
+}
+
+.waiting-dialog-cancel:hover {
+  border-color: var(--danger);
+  background: #F8E2E2;
+}
+
+@media (max-width: 480px) {
+  .waiting-dialog {
+    padding: 18px;
+  }
+
+  .waiting-dialog-actions {
+    gap: 7px;
+  }
+
+  .waiting-dialog-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .waiting-dialog-cancel {
+    margin-right: 0;
   }
 }

@@ -25,8 +25,131 @@ function createIconButton(className, title, svg, onClick) {
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
 const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
 const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
-const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
-const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6"></path><path d="M14 9v6"></path></svg>';
+const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 10h18"></path><circle cx="17" cy="16" r="4"></circle><path d="M17 14.5v1.7l1 0.8"></path></svg>';
+
+
+function openWaitingDialog(item, startEdit) {
+  const wasWaiting = !!item.waiting;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'waiting-dialog-backdrop';
+
+  const dialog = document.createElement('section');
+  dialog.className = 'waiting-dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'waitingDialogTitle');
+
+  const heading = document.createElement('h2');
+  heading.id = 'waitingDialogTitle';
+  heading.textContent = 'Ожидание';
+
+  const description = document.createElement('p');
+  description.className = 'waiting-dialog-description';
+  description.textContent = wasWaiting
+    ? 'Можно изменить причину ожидания или отменить ожидание.'
+    : 'Укажите причину ожидания, чтобы перенести заявку в соответствующую колонку.';
+
+  const label = document.createElement('label');
+  label.className = 'waiting-dialog-label';
+  label.textContent = 'Причина ожидания';
+
+  const reasonInput = document.createElement('textarea');
+  reasonInput.className = 'waiting-dialog-input';
+  reasonInput.rows = 4;
+  reasonInput.value = item.waitingReason || '';
+  reasonInput.placeholder = 'Укажите причину ожидания';
+  reasonInput.setAttribute('aria-label', 'Причина ожидания');
+
+  const error = document.createElement('div');
+  error.className = 'waiting-dialog-error';
+  error.setAttribute('aria-live', 'polite');
+
+  const actions = document.createElement('div');
+  actions.className = 'waiting-dialog-actions';
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = wasWaiting ? 'Закрыть' : 'Отмена';
+
+  const saveButton = document.createElement('button');
+  saveButton.type = 'button';
+  saveButton.className = 'primary';
+  saveButton.textContent = wasWaiting ? 'Сохранить' : 'Перевести в ожидание';
+
+  function closeDialog() {
+    document.removeEventListener('keydown', handleKeydown);
+    backdrop.remove();
+  }
+
+  function handleKeydown(event) {
+    if (event.key === 'Escape') closeDialog();
+  }
+
+  closeButton.addEventListener('click', closeDialog);
+
+  saveButton.addEventListener('click', () => {
+    const reason = reasonInput.value.trim();
+    if (!reason) {
+      error.textContent = 'Укажите причину ожидания.';
+      reasonInput.focus();
+      return;
+    }
+
+    const current = loadItems();
+    const target = current.find(entry => entry.id === item.id);
+    if (!target) {
+      closeDialog();
+      return;
+    }
+
+    target.waiting = true;
+    target.waitingReason = reason;
+    target.completed = false;
+    target.completionPending = false;
+    target.completedAt = null;
+    target.includeTime = false;
+
+    saveItems(current);
+    closeDialog();
+    renderHistory(startEdit);
+  });
+
+  if (wasWaiting) {
+    const cancelWaitingButton = document.createElement('button');
+    cancelWaitingButton.type = 'button';
+    cancelWaitingButton.className = 'waiting-dialog-cancel';
+    cancelWaitingButton.textContent = 'Отменить ожидание';
+    cancelWaitingButton.addEventListener('click', () => {
+      const current = loadItems();
+      const target = current.find(entry => entry.id === item.id);
+      if (!target) {
+        closeDialog();
+        return;
+      }
+
+      target.waiting = false;
+      target.waitingReason = '';
+      saveItems(current);
+      closeDialog();
+      renderHistory(startEdit);
+    });
+    actions.appendChild(cancelWaitingButton);
+  }
+
+  actions.append(closeButton, saveButton);
+  label.appendChild(reasonInput);
+  dialog.append(heading, description, label, error, actions);
+  backdrop.appendChild(dialog);
+
+  backdrop.addEventListener('click', event => {
+    if (event.target === backdrop) closeDialog();
+  });
+
+  document.addEventListener('keydown', handleKeydown);
+  document.body.appendChild(backdrop);
+  reasonInput.focus();
+}
 
 const statuses = [
   { status: 'inProgress', countId: 'countInProgress', hostId: 'historyInProgress', empty: 'Заявок в работе пока нет.' },
@@ -69,26 +192,10 @@ function createHistoryCard(item, startEdit) {
   completionRow.className = 'history-toggle-row';
 
   const waitingButton = createIconButton(
-    'history-time-button' + (item.waiting ? ' active' : ''),
-    'Ожидание',
+    'history-time-button history-waiting-button' + (item.waiting ? ' active' : ''),
+    'Ожидание\n' + (item.waitingReason || 'Причина не указана'),
     waitingIcon,
-    () => {
-      const current = loadItems();
-      const target = current.find(entry => entry.id === item.id);
-      if (!target) return;
-
-      target.waiting = !target.waiting;
-
-      if (target.waiting) {
-        target.completed = false;
-        target.completionPending = false;
-        target.completedAt = null;
-        target.includeTime = false;
-      }
-
-      saveItems(current);
-      renderHistory(startEdit);
-    }
+    () => openWaitingDialog(item, startEdit)
   );
 
   waitingButton.setAttribute('aria-pressed', String(!!item.waiting));
@@ -129,7 +236,7 @@ function createHistoryCard(item, startEdit) {
 
   const isCompleted = !!item.completed;
   const timeButton = createIconButton(
-    'history-time-button' + (item.includeTime ? ' active' : ''),
+    'history-time-button history-duration-button' + (item.includeTime ? ' active' : ''),
     'Учитывать время в отчёте',
     clockIcon,
     () => {
