@@ -283,7 +283,8 @@ function createHistoryCard(item, startEdit) {
   const completionText = document.createElement('span');
   completionText.textContent = 'Выполнено';
   completionLabel.append(completion, completionText);
-  completionRow.append(waitingButton, completionLabel);
+  if (!item.completed) completionRow.appendChild(waitingButton);
+  completionRow.appendChild(completionLabel);
 
   const isCompleted = !!item.completed;
   const timeButton = createIconButton(
