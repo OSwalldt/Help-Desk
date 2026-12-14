@@ -347,5 +347,5 @@ fn main() {
             open_main_window
         ])
         .run(tauri::generate_context!())
-        .expect("Не удалось запустить Help Desk + WorkLog");
+        .expect("Не удалось запустить WorkDesk");
 }
