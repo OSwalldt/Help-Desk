@@ -2,6 +2,9 @@ import { initClipboard } from './clipboard.js';
 import { initForm, initFormEditListener } from './form.js';
 import { renderHistory } from './history.js';
 
+// Vite включает изображение в desktop-сборку и сохраняет исходный путь в браузере.
+const imperialEagleImage = new URL('../assets/Imperial_Eagle.jpg', import.meta.url).href;
+
 const THEME_KEY = 'helpdesk-theme';
 function refresh() {
   renderHistory(item => document.dispatchEvent(new CustomEvent('helpdesk:edit-item', { detail: item })));
@@ -28,7 +31,7 @@ function createImperialWarning() {
   backdrop.innerHTML = `
     <section class="imperial-warning" role="dialog" aria-modal="true" aria-labelledby="imperialWarningTitle" aria-describedby="imperialWarningText">
       <div class="imperial-warning-topline">Святая Терра · Администратум</div>
-      <div class="imperial-aquila" aria-hidden="true"><img src="assets/Imperial_Eagle.jpg" alt=""></div>
+      <div class="imperial-aquila" aria-hidden="true"><img src="${imperialEagleImage}" alt=""></div>
       <div class="imperial-warning-kicker">Инквизиция Империума Человечества</div>
       <div class="imperial-warning-ordo">Ордо Еретикус · Инквизиторский декрет</div>
       <h2 id="imperialWarningTitle">Директива: запрет на отступление от Света</h2>

@@ -231,7 +231,14 @@ fn get_today_entries(state: State<'_, AppState>) -> Result<Vec<TimeEntry>, Strin
         .single()
         .ok_or_else(|| "Не удалось определить часовой пояс.".to_string())?
         .timestamp_millis();
-    let end = start + 24 * 60 * 60 * 1000;
+    let tomorrow = now.date_naive().succ_opt()
+        .ok_or_else(|| "Не удалось определить следующий день.".to_string())?;
+    let end = tomorrow.and_hms_opt(0, 0, 0)
+        .ok_or_else(|| "Не удалось определить конец дня.".to_string())?
+        .and_local_timezone(Local)
+        .earliest()
+        .ok_or_else(|| "Не удалось определить часовой пояс следующего дня.".to_string())?
+        .timestamp_millis();
 
     let mut statement = connection
         .prepare(
