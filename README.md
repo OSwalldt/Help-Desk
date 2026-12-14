@@ -9,11 +9,12 @@ Windows desktop-приложение на Tauri 2 с двумя самостоя
 
 ## Состояние на 14.12.2026
 
-- Проверенный HEAD до этого документационного коммита: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
-- GitHub Actions run #30 завершился успешно: Windows NSIS installer собран и загружен как artifact `WorkDesk-Windows-Installer`.
-- Успешная сборка не заменяет установку и тест на Windows.
+- Windows NSIS installer собирается через GitHub Actions.
 - Help Desk хранит данные в WebView localStorage; WorkLog desktop — в SQLite. Хранилища не объединены.
-- Клиентский каркас Tauri Updater добавлен, но реальные подписанные обновления не настроены и не активированы.
+- Клиентский Tauri Updater реализован.
+- Release pipeline подготовлен: подписанные обновления публикуются только при отправке SemVer-тега `v*`.
+- Для активации доставки владелец должен добавить signing key в GitHub Actions Variable/Secrets; инструкция — [docs/UPDATER.md](docs/UPDATER.md).
+- Подписанный релиз и обновление на Windows ещё не проверены.
 
 ## Начало работы
 

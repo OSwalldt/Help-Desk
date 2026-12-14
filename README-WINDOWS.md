@@ -4,7 +4,7 @@
 
 Откройте [GitHub Actions](https://github.com/OSwalldt/Help-Desk/actions), выберите успешный workflow **WorkDesk Windows desktop build** ветки `worklog-tauri-bootstrap`, скачайте artifact `WorkDesk-Windows-Installer`, распакуйте ZIP и запустите EXE.
 
-Последняя подтверждённая сборка на 14.12.2026: [run #30](https://github.com/OSwalldt/Help-Desk/actions/runs/49258729153), commit `bb89688`. Artifact хранится 14 дней с момента сборки. Готовому установщику не нужны Node.js, Rust или инструменты разработки.
+Готовому установщику не нужны Node.js, Rust или инструменты разработки.
 
 ## Прежний путь установки
 
@@ -26,11 +26,11 @@ SQLite находится в Tauri app-data directory, определяемом 
 - Help Desk: существующая форма и карточки заявок, localStorage.
 - Windows NSIS installer.
 
-## Данные и updater
+## Автообновления
 
-Help Desk localStorage и WorkLog SQLite не объединены. Не менять identifier `ru.oswalldt.helpdesk-worklog`, не удалять хранилища и не менять схему БД без плана миграции.
+Клиентская проверка updater и release pipeline подготовлены, но доставка пока ждёт signing key. После настройки ключей подписанные обновления публикуются автоматически при создании нового SemVer-тега. Подробная инструкция: [docs/UPDATER.md](docs/UPDATER.md).
 
-Клиентская проверка обновлений добавлена (через 3 секунды после запуска, затем раз в 60 секунд, плюс ручная проверка), но реальные обновления не активированы: public key — placeholder, `createUpdaterArtifacts=false`, signing secrets, release workflow и manifest не настроены. См. [docs/UPDATER.md](docs/UPDATER.md).
+**Не удаляйте старую версию вручную** и сделайте резервную копию Help Desk localStorage и WorkLog SQLite перед первым обновлением. Сохранность данных после обновления ещё требует проверки.
 
 ## Сборка из исходников
 

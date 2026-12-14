@@ -8,14 +8,12 @@
 - Прежний путь до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
 - Это не подтверждает установку текущей версии WorkDesk поверх старой.
 
-## Последнее состояние GitHub до этого документационного коммита
+## Последняя подтверждённая сборка до настройки updater
 
-- HEAD: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
-- Commit: `Align Windows install guide with WorkDesk workflow name`.
+- Commit: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
 - Actions run #30: https://github.com/OSwalldt/Help-Desk/actions/runs/49258729153
-- Conclusion: **success**. Checkout, Node, Rust, npm install, Tauri build и upload artifact завершились успешно.
-- Artifact: `WorkDesk-Windows-Installer`, около 3.81 MB, срок хранения 14 дней (до 28.12.2026 09:58 UTC).
-- Сборка подтверждена; установка на пользовательском ПК и сохранность существующих данных ещё не проверены.
+- Conclusion: **success**. Windows NSIS installer собран и загружен как artifact `WorkDesk-Windows-Installer`.
+- Это подтверждает CI-сборку, не runtime-тест.
 
 ## Реализовано в ветке
 
@@ -29,27 +27,24 @@
 - Windows NSIS CI build.
 - Название WorkDesk при сохранении внутренних названий порталов.
 - Сохранён identifier `ru.oswalldt.helpdesk-worklog`.
-- Клиентский каркас Tauri Updater и ручная проверка.
+- Клиентский Tauri Updater с автоматической и ручной проверкой.
 
-## Updater: не активирован
+## Updater: pipeline подготовлен, доставка ожидает ключи
 
-Проверка кода запланирована через 3 секунды после старта и затем каждые 60 секунд. Подключены JS/Rust plugins, capability permissions и UI проверки. Реальные обновления не готовы:
-- public key — placeholder;
-- `createUpdaterArtifacts=false`;
-- signing secrets не настроены;
-- release workflow и GitHub Release/manifest `latest.json` не созданы.
-
-Не утверждать, что updater работает, пока не выполнен подписанный upgrade-тест.
+- Добавлен release workflow по SemVer-тегам `v*`; обычные push не создают релизы.
+- Release workflow создаёт временный конфиг подписи, проверяет совпадение версий и публикует GitHub Release с updater manifest через Tauri Action.
+- Обычная CI-сборка остаётся без updater artifacts и без приватных ключей.
+- Реальная доставка ещё не активирована: GitHub Variable `TAURI_UPDATER_PUBLIC_KEY` и Secret `TAURI_SIGNING_PRIVATE_KEY` должен добавить владелец; после этого нужен первый релиз версии выше установленной.
+- Не утверждать, что автообновление уже проверено на Windows, пока не выполнен подписанный upgrade-тест.
 
 ## Открытые проверки
 
-1. Установить artifact run #30 на Windows, не удаляя прежнюю версию вручную.
-2. До установки сделать резервную копию Help Desk localStorage и WorkLog SQLite безопасным способом.
-3. Проверить поведение установки поверх прежней версии.
-4. Проверить запуск обоих порталов, навигацию, WorkLog и 15-минутное напоминание.
-5. Проверить иконку, меню Пуск и desktop shortcut.
-6. Проверить сохранность данных после установки и повторного запуска.
-7. Отдельно завершить настройку подписанного updater.
+1. Создать signing key pair и добавить GitHub Variable/Secrets по docs/UPDATER.md.
+2. Выпустить первый подписанный релиз версии выше установленной.
+3. Установить и проверить updater, не удаляя прежнюю версию вручную.
+4. До установки сделать резервную копию Help Desk localStorage и WorkLog SQLite.
+5. Проверить оба портала, навигацию, WorkLog и 15-минутное напоминание.
+6. Проверить сохранность данных после обновления.
 
 ## Ограничения
 

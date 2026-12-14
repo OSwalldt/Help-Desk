@@ -1,100 +1,87 @@
 # Встроенное обновление WorkDesk
 
-Актуально на 14.12.2026.
+Актуально на 14.12.2026. Рабочая ветка: `worklog-tauri-bootstrap`.
 
-## Текущее состояние
+## Что подготовлено в репозитории
 
-Клиентский каркас updater подключён и проходит Windows CI (run #30, commit `bb89688`). Реальная доставка обновлений **не активирована**.
+- Клиент Tauri Updater: проверка через 3 секунды после запуска, затем раз в 60 секунд; ручная проверка; запрос согласия до установки.
+- Rust/JS updater и process plugins, capability permissions.
+- Отдельный release workflow `.github/workflows/release.yml`, который запускается только при push SemVer-тега `v*`.
+- Workflow использует `tauri-apps/tauri-action@v1`: подписывает сборку, публикует GitHub Release и генерирует `latest.json` с NSIS updater asset.
+- Скрипт `scripts/prepare-updater-config.mjs` проверяет совпадение версии в `tauri.conf.json`, `package.json`, `Cargo.toml` и тега. Он создаёт временный release overlay с `createUpdaterArtifacts=true`, публичным ключом и `requireSignedVersion=true`.
+- Обычная CI-сборка не использует приватный ключ и не включает updater artifacts.
 
-В коде:
-- JS dependencies `@tauri-apps/plugin-updater`, `@tauri-apps/plugin-process`.
-- Rust plugins `tauri-plugin-updater`, `tauri-plugin-process`.
-- Capability permissions updater и restart.
-- `js/updater.js`: проверка через 3 секунды после запуска, затем каждые 60 секунд.
-- Ручная проверка в обоих порталах.
-- Диалог с информацией о версии/release notes и запросом согласия.
+**Автообновление пока не активировано:** необходимо создать ключевую пару и добавить ключи в настройки GitHub. Не запускать release tag до этого.
 
-Не настроено:
-- действительный public key (сейчас placeholder);
-- private signing key и GitHub Actions Secrets;
-- updater artifacts (`createUpdaterArtifacts=false`);
-- release workflow;
-- опубликованный GitHub Release и manifest `latest.json`.
+## Настройка ключей без локального проекта
 
-Следовательно, приложение пока не может получать и устанавливать реальные опубликованные обновления.
+Не прикладывать приватный ключ к issue, commit, artifact или чату. Репозиторий публичный, поэтому нельзя передавать приватный ключ через GitHub Actions artifact.
 
-## Планируемое поведение
+1. Откройте страницу создания Codespace для рабочей ветки:  
+   https://github.com/codespaces/new?repo=OSwalldt%2FHelp-Desk&ref=worklog-tauri-bootstrap
+2. Создайте Codespace и дождитесь открытия VS Code в браузере.
+3. В терминале Codespaces выполните:
 
-- Проверять после запуска и затем каждые 60 секунд, не блокируя открытие порталов.
-- Показывать текущую/новую версии и release notes.
-- Получать согласие до загрузки и установки.
-- Не повторять навязчиво предложение отклонённой версии; ручная проверка доступна.
-- Сетевые ошибки не должны мешать работе.
-- Использовать Tauri Updater с обязательной проверкой подписи.
+   ```bash
+   npm install
+   mkdir -p "$HOME/.tauri"
+   npm run tauri signer generate -- --ci --password "" --write-keys "$HOME/.tauri/workdesk.key"
+   ```
 
-## Создание ключа владельцем
+4. Команда выведет публичный ключ в терминал. Скопируйте его отдельно. Приватный ключ находится в `$HOME/.tauri/workdesk.key`; откройте файл в редакторе Codespaces и скопируйте всё содержимое. Не публикуйте его и не вставляйте в чат.
+5. В репозитории откройте **Settings → Secrets and variables → Actions**:
+   - В **Variables** создайте `TAURI_UPDATER_PUBLIC_KEY` и вставьте публичный ключ.
+   - В **Secrets** создайте `TAURI_SIGNING_PRIVATE_KEY` и вставьте содержимое приватного ключа.
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` не требуется для ключа, созданного указанной командой с пустым паролем. Если выберете пароль, сохраните его в одноимённом Secret.
+6. Убедитесь, что приватный ключ сохранён в надёжном личном хранилище. Он нужен для всех будущих выпусков. Не удаляйте Codespace, пока не проверили, что ключ сохранён в Secret и в отдельной резервной копии. После этого Codespace можно удалить.
 
-В PowerShell из корня проекта:
+Codespaces может запросить подтверждение условий использования или тарификации GitHub. Не продолжайте, если GitHub показывает неожиданные платные расходы.
 
-```powershell
-npm install
-npm run tauri signer generate -- -w "$env:USERPROFILE\.tauri\workdesk.key"
-```
+## Выпуск обновления
 
-Сохранить private key и пароль в защищённых местах. **Не отправлять приватный ключ или пароль в чат и не добавлять в Git.** Команда выводит public key; только его можно передать для замены placeholder в `src-tauri/tauri.conf.json`.
+Релиз не создаётся обычным push в ветку. После настройки ключей:
 
-## GitHub Actions Secrets
+1. Изменить версию приложения одновременно в:
+   - `src-tauri/tauri.conf.json`
+   - `src-tauri/Cargo.toml`
+   - `package.json`
+2. Создать и отправить тег, точно соответствующий версии, например `v0.1.1`.
+3. Workflow проверит версию, соберёт NSIS installer и подписанный updater archive, затем опубликует GitHub Release и `latest.json`.
+4. Проверить успешное завершение Actions и наличие в Release установщика, updater ZIP, подписи и `latest.json`.
 
-GitHub → Settings → Secrets and variables → Actions:
+Пока ключи не добавлены, release workflow завершится с понятной ошибкой до сборки. Не создавать тег текущей версии `v0.1.0`: он не является обновлением для уже установленной `0.1.0`.
 
-- `TAURI_SIGNING_PRIVATE_KEY` — содержимое private key.
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль, если задан.
+## Формат и безопасность
 
-Секреты добавляет владелец самостоятельно.
-
-## Включение release pipeline
-
-После создания ключа:
-1. Установить public key в конфигурацию.
-2. Включить `bundle.createUpdaterArtifacts: true`.
-3. Передать signing secrets в release build job.
-4. Создать отдельный release workflow по version tag или ручному запуску.
-5. Публиковать installer, updater bundle, signature и `latest.json` в GitHub Release.
-6. Не публиковать Release при обычном push в рабочую ветку.
-
-Перед реализацией проверить точный manifest format и platform target по документации версии Tauri plugin в проекте.
-
-## Endpoint
-
-Планируемый endpoint:
-
-`https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`
-
-Manifest должен содержать SemVer, release notes, дату и платформенную запись с URL updater bundle и подписью. Не публиковать manifest до создания и проверки подписанного bundle.
+- Endpoint: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
+- Для Windows используется ключ платформы `windows-x86_64`.
+- Обновляется подписанный NSIS updater archive (`.nsis.zip`), а не только обычный EXE installer.
+- Публичный ключ хранится в release overlay и в конфигурации updater при сборке; приватный ключ доступен только через GitHub Actions Secret.
+- `requireSignedVersion=true` связывает подписанный пакет с объявленной версией.
+- Workflow запускается только по SemVer-тегу; он не создаёт релиз при обычном push.
+- Не заменять и не терять приватный ключ. При компрометации потребуется отдельная процедура смены ключа; уже установленные клиенты доверяют текущему public key.
 
 ## Сохранность данных
 
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
 - Не удалять SQLite `worklog.sqlite` и Help Desk WebView localStorage.
-- Перед первым upgrade сделать резервную копию.
-- Проверить установку поверх существующей версии и сохранность данных.
+- До первого обновления сделать резервную копию пользовательских данных.
+- Проверить установку поверх существующей версии и сохранность обоих хранилищ.
 
-Прежний путь установки, сообщённый до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`. Это не путь к SQLite и не подтверждение нового пути WorkDesk.
+## Текущие ограничения и проверки
 
-## Проверки
+- [x] Клиентская проверка и запрос подтверждения реализованы.
+- [x] Release workflow подготовлен, запускается только по тегу.
+- [x] Проверка SemVer и синхронности трёх версий реализована.
+- [ ] Создать signing key pair и настроить GitHub Variable/Secrets.
+- [ ] Выпустить первый подписанный релиз с версией выше установленной.
+- [ ] Проверить обнаружение обновления с GitHub Releases.
+- [ ] Проверить отказ от установки и ручную проверку.
+- [ ] Проверить установку и сохранность Help Desk localStorage и WorkLog SQLite.
+- [ ] Проверить отклонение пакета с неверной подписью.
 
-- [x] Текущая интеграция компилируется в Windows CI (run #30).
-- [ ] Проверка при запуске и по таймеру подтверждена на Windows.
-- [ ] Обнаружение версии с опубликованного manifest.
-- [ ] Корректное отображение release notes.
-- [ ] Отказ от установки не устанавливает пакет.
-- [ ] Ручная проверка работает.
-- [ ] Неверная подпись отклоняется.
-- [ ] Сетевая ошибка не мешает работе.
-- [ ] Новая версия устанавливается и запускается.
-- [ ] Данные Help Desk и WorkLog сохраняются.
-
-## Официальная документация
+## Официальные источники
 
 - https://v2.tauri.app/plugin/updater/
 - https://v2.tauri.app/reference/cli/
+- https://github.com/tauri-apps/tauri-action
