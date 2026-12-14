@@ -1,10 +1,10 @@
-# Help Desk + WorkLog — Windows desktop
+# WorkDesk — Windows desktop
 
 ## Установка проверенной сборки
 
 1. Откройте [GitHub Actions](https://github.com/OSwalldt/Help-Desk/actions).
 2. Выберите успешный запуск **Windows desktop build** для ветки `worklog-tauri-bootstrap`.
-3. Скачайте artifact `HelpDesk-WorkLog-Windows-Installer`, распакуйте ZIP и запустите EXE.
+3. Скачайте artifact `WorkDesk-Windows-Installer`, распакуйте ZIP и запустите EXE.
 
 Node.js, Rust и инструменты сборки на пользовательском компьютере не нужны.
 
@@ -13,7 +13,7 @@ Node.js, Rust и инструменты сборки на пользовател
 Путь, сообщённый пользователем после установки 14.12.2026:
 
 ```text
-C:\Users\User\AppData\Local\Help Desk + WorkLog
+C:\Users\User\AppData\Local\WorkDesk
 ```
 
 Это путь установки, не универсальный путь для всех компьютеров. SQLite находится в системном app-data directory Tauri, не рядом с EXE.
