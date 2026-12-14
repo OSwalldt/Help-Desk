@@ -44,7 +44,7 @@ async function checkForUpdates({ manual = false, forcePrompt = false } = {}) {
     updatePromptOpen = true;
     const notes = update.body?.trim() || 'Описание изменений не опубликовано.';
     const message = [
-      `Доступно обновление Help Desk + WorkLog: ${update.version}`,
+      `Доступно обновление WorkDesk: ${update.version}`,
       `Текущая версия: ${update.currentVersion}`,
       '',
       notes,
