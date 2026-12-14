@@ -1,12 +1,14 @@
 name: Desktop build check
 
 on:
-  push:
-    branches:
-      - worklog-tauri-bootstrap
+  workflow_dispatch:
   pull_request:
     branches:
       - main
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   windows-build:
