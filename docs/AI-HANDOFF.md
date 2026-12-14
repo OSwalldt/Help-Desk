@@ -10,7 +10,7 @@
 - Backup: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
 - Проверить актуальный HEAD перед работой; не полагаться на записанный SHA.
 - Пользователь подтвердил работу установленной desktop-версии.
-- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
+- Путь установки: `C:\Users\User\AppData\Local\WorkDesk`.
 
 ## Читать перед работой
 
@@ -23,6 +23,13 @@
 7. README-WINDOWS.md
 
 После чтения проверить актуальный HEAD, последние commits и затрагиваемые исходники.
+
+## Имя и ограничения
+
+- Имя desktop-приложения: WorkDesk.
+- Внутренние порталы сохраняют названия Help Desk и WorkLog.
+- Tauri identifier остаётся `ru.oswalldt.helpdesk-worklog`.
+- Значок генерируется `scripts/prepare-icon.mjs` перед запуском Tauri CLI.
 
 ## Цель и ограничения
 
@@ -59,4 +66,4 @@
 
 ## Стартовый запрос другой ИИ
 
-«Продолжаем Help Desk + WorkLog. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Продолжай с DEVELOPMENT-STATUS.md и обновляй документацию вместе с существенными изменениями кода».
+«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Продолжай с DEVELOPMENT-STATUS.md и обновляй документацию вместе с существенными изменениями кода».
