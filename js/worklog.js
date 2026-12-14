@@ -6,13 +6,14 @@ let activeEntry = null;
 let todayEntries = [];
 let reminderVisible = false;
 
-if (isTauri) {
-  try {
-    ({ invoke } = await import('@tauri-apps/api/core'));
-  } catch (error) {
-    console.error('Не удалось подключить Tauri API:', error);
-  }
-}
+const tauriApiReady = isTauri
+  ? import('@tauri-apps/api/core')
+      .then(module => { invoke = module.invoke; })
+      .catch(error => {
+        console.error('Не удалось подключить Tauri API:', error);
+        throw error;
+      })
+  : Promise.resolve();
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -112,11 +113,16 @@ function localDayStart(timestamp = Date.now()) {
 }
 
 async function backendGetActive() {
-  return isTauri ? invoke('get_active_activity') : browserGetActive();
+  if (!isTauri) return browserGetActive();
+  await tauriApiReady;
+  return invoke('get_active_activity');
 }
 
 async function backendGetToday() {
-  if (isTauri) return invoke('get_today_entries');
+  if (isTauri) {
+    await tauriApiReady;
+    return invoke('get_today_entries');
+  }
   const start = localDayStart();
   const end = new Date(start);
   end.setDate(end.getDate() + 1);
@@ -126,23 +132,27 @@ async function backendGetToday() {
 }
 
 async function backendStart(category, description) {
-  return isTauri
-    ? invoke('start_activity', { category, description })
-    : browserStartActivity(category, description);
+  if (!isTauri) return browserStartActivity(category, description);
+  await tauriApiReady;
+  return invoke('start_activity', { category, description });
 }
 
 async function backendFinish() {
-  return isTauri ? invoke('finish_activity') : browserFinishActivity();
+  if (!isTauri) return browserFinishActivity();
+  await tauriApiReady;
+  return invoke('finish_activity');
 }
 
 async function backendAcknowledge() {
-  return isTauri ? invoke('acknowledge_activity') : browserAcknowledgeActivity();
+  if (!isTauri) return browserAcknowledgeActivity();
+  await tauriApiReady;
+  return invoke('acknowledge_activity');
 }
 
 async function backendUpdateDescription(description) {
-  return isTauri
-    ? invoke('update_active_description', { description })
-    : browserUpdateDescription(description);
+  if (!isTauri) return browserUpdateDescription(description);
+  await tauriApiReady;
+  return invoke('update_active_description', { description });
 }
 
 function renderActive() {
