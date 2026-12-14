@@ -43,7 +43,7 @@
             <h2>Текущая деятельность</h2>
             <p>В каждый момент времени учитывается только одна активная запись.</p>
           </div>
-          <span class="worklog-live-indicator"><i></i> Учёт активности</span>
+          <span class="worklog-live-indicator"><i></i><span id="modeLabel">Загрузка режима…</span></span>
         </div>
 
         <div id="activeActivity" class="active-activity empty-active">
@@ -87,7 +87,7 @@
         <div class="worklog-section-heading">
           <div>
             <h2>Хронология за сегодня</h2>
-            <p>Фактические интервалы, сохранённые в общей базе приложения.</p>
+            <p>Фактические интервалы, сохранённые в этом режиме приложения.</p>
           </div>
           <button type="button" id="refreshEntriesButton" class="refresh-entries-button">Обновить</button>
         </div>
@@ -97,6 +97,27 @@
       </section>
     </main>
   </div>
+
+  <div id="browserReminder" class="browser-reminder-backdrop" hidden>
+    <section class="browser-reminder" role="dialog" aria-modal="true" aria-labelledby="browserReminderTitle">
+      <div class="browser-reminder-topline"><span class="browser-reminder-mark">WL</span><span>WORKLOG · НАПОМИНАНИЕ</span></div>
+      <p class="browser-reminder-eyebrow">Прошло 15 минут</p>
+      <h2 id="browserReminderTitle">Чем ты занимался?</h2>
+      <p class="browser-reminder-intro">Подтверди текущую деятельность или выбери следующее действие.</p>
+      <div class="browser-reminder-current">
+        <strong id="reminderCategory"></strong>
+        <label for="reminderDescription">Описание деятельности</label>
+        <textarea id="reminderDescription" rows="2" maxlength="500" placeholder="Чем ты занимался?"></textarea>
+      </div>
+      <div class="browser-reminder-actions">
+        <button type="button" class="primary" id="reminderContinueButton">Продолжить</button>
+        <button type="button" id="reminderSaveButton">Сохранить описание</button>
+        <button type="button" id="reminderSwitchButton">Переключиться</button>
+        <button type="button" class="danger" id="reminderFinishButton">Завершить деятельность</button>
+      </div>
+    </section>
+  </div>
+
   <script type="module" src="js/worklog.js"></script>
 </body>
 </html>
