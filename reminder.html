@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/reminder.css">
+  <title>WorkLog — подтвердите деятельность</title>
+</head>
+<body>
+  <main class="reminder-window">
+    <div class="reminder-topline">
+      <span class="reminder-mark">WL</span>
+      <span>WORKLOG · НАПОМИНАНИЕ</span>
+      <span class="reminder-dot"></span>
+    </div>
+    <p class="reminder-eyebrow">Прошло 15 минут</p>
+    <h1>Чем ты занимался?</h1>
+    <p class="reminder-intro">Подтверди текущую деятельность или выбери следующее действие.</p>
+
+    <section class="reminder-current">
+      <span class="reminder-current-label">Текущая запись</span>
+      <strong id="reminderCategory">Загрузка…</strong>
+      <textarea id="reminderDescription" rows="2" maxlength="500" placeholder="Описание деятельности"></textarea>
+    </section>
+
+    <div class="reminder-actions">
+      <button type="button" class="reminder-button reminder-primary" id="continueButton">Продолжить</button>
+      <button type="button" class="reminder-button" id="saveButton">Дополнить описание</button>
+      <button type="button" class="reminder-button" id="switchButton">Переключиться</button>
+      <button type="button" class="reminder-button reminder-finish" id="finishButton">Завершить деятельность</button>
+    </div>
+    <p id="reminderError" class="reminder-error" role="alert" hidden></p>
+  </main>
+  <script type="module" src="js/reminder.js"></script>
+</body>
+</html>
