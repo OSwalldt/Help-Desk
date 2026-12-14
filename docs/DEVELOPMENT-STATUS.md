@@ -6,7 +6,7 @@
 
 - Windows installer установлен и запущен.
 - Пользователь сообщил, что основные функции работают как в браузере.
-- Путь установки: `C:\Users\User\AppData\Local\WorkDesk`.
+- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
 
 ## Реализовано до updater
 
