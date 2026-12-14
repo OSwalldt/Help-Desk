@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default permissions for the main Help Desk and WorkLog window",
+  "description": "Default permissions for main and reminder windows, including signed app updates",
   "windows": ["main", "reminder"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default", "process:allow-restart"]
 }

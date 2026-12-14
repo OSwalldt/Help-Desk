@@ -10,24 +10,21 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "Help Desk + WorkLog",
-        "width": 1440,
-        "height": 900,
-        "minWidth": 980,
-        "minHeight": 680,
-        "center": true
-      }
-    ],
-    "security": {
-      "csp": null
-    }
+    "windows": [{
+      "label": "main", "title": "Help Desk + WorkLog",
+      "width": 1440, "height": 900, "minWidth": 980, "minHeight": 680, "center": true
+    }],
+    "security": {"csp": null}
   },
   "bundle": {
-    "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/icon.ico"]
+    "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"],
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY",
+      "endpoints": ["https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json"],
+      "windows": {"installMode": "passive"}
+    }
   }
 }

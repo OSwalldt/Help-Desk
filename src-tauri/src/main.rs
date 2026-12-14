@@ -319,6 +319,8 @@ fn start_reminder_scheduler(app: AppHandle) {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             let path = app_database_path(app)?;
             let connection = initialize_database(&path)?;

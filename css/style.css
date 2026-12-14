@@ -1370,3 +1370,16 @@ button:disabled {
     margin-left: 0;
   }
 }
+
+
+/* Кнопка проверки встроенных обновлений */
+.update-check-button {
+  appearance: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.update-check-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
