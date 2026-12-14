@@ -6,7 +6,7 @@
 
 - Windows installer установлен и запущен.
 - Пользователь сообщил, что основные функции работают как в браузере.
-- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
+- Путь установки: `C:\Users\User\AppData\Local\WorkDesk`.
 
 ## Реализовано до updater
 
@@ -16,6 +16,14 @@
 - Напоминание WorkLog каждые 15 минут.
 - Help Desk с существующим WebView localStorage.
 - CI Windows NSIS build.
+
+## Последнее состояние
+
+- Название desktop-приложения: WorkDesk.
+- Внутренние порталы по-прежнему называются Help Desk и WorkLog.
+- Идентификатор приложения сохранён: `ru.oswalldt.helpdesk-worklog`.
+- Для Windows-иконки добавлен генератор `scripts/prepare-icon.mjs`; он создаёт `src-tauri/icons/icon.ico` перед командами Tauri.
+- В Cargo добавлена отсутствовавшая зависимость `serde_json`, из-за которой сборка commit `15fe9b0` завершилась ошибкой.
 
 ## Добавлено текущим изменением (ещё не прошло CI)
 
