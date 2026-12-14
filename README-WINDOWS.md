@@ -3,7 +3,7 @@
 ## Установка проверенной сборки
 
 1. Откройте [GitHub Actions](https://github.com/OSwalldt/Help-Desk/actions).
-2. Выберите успешный запуск **Windows desktop build** для ветки `worklog-tauri-bootstrap`.
+2. Выберите успешный запуск **WorkDesk Windows desktop build** для ветки `worklog-tauri-bootstrap`.
 3. Скачайте artifact `WorkDesk-Windows-Installer`, распакуйте ZIP и запустите EXE.
 
 Node.js, Rust и инструменты сборки на пользовательском компьютере не нужны.
