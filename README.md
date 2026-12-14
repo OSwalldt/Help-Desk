@@ -1,4 +1,4 @@
-# Help Desk + WorkLog
+# WorkDesk
 
 Единое Windows desktop-приложение с двумя самостоятельными порталами: **Help Desk** для заявок и **WorkLog** для учёта фактической деятельности.
 
