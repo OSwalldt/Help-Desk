@@ -251,7 +251,13 @@ fn get_today_entries(state: State<'_, AppState>) -> Result<Vec<TimeEntry>, Strin
 }
 
 #[tauri::command]
-fn open_main_window(app: AppHandle) {
+fn open_main_window(app: AppHandle, state: State<'_, AppState>) {
+    if let Ok(connection) = state.db.lock() {
+        let _ = connection.execute(
+            "UPDATE time_entries SET last_prompt_ms = ?1 WHERE ended_at_ms IS NULL",
+            params![now_ms()],
+        );
+    }
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
         let _ = window.set_focus();
@@ -292,6 +298,8 @@ fn start_reminder_scheduler(app: AppHandle) {
                 .inner_size(480.0, 420.0)
                 .min_inner_size(480.0, 420.0)
                 .resizable(false)
+                .minimizable(false)
+                .closable(false)
                 .always_on_top(true)
                 .skip_taskbar(true)
                 .center()
