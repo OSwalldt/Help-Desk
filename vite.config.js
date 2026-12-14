@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
+  base: './',
   clearScreen: false,
   server: {
     host: '127.0.0.1',
