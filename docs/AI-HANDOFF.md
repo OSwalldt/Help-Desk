@@ -8,7 +8,7 @@
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без разрешения.
 - Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- HEAD перед этим документационным обновлением: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`; после коммита проверить новый HEAD.
+- HEAD после подготовки updater pipeline: `5568d6a8e55448638eb2a185ff903690148fd6c1` (если последующие commits отсутствуют; перед работой перепроверить).
 - Перед каждой задачей получить актуальный HEAD, последние commits и CI.
 
 ## Читать перед работой
@@ -40,13 +40,20 @@ WorkLog: одна активная деятельность, напоминан�
 
 ## Сборка и updater
 
-На 14.12.2026 последний подтверждённый Actions run #30: https://github.com/OSwalldt/Help-Desk/actions/runs/49258729153, commit `bb89688`. Windows NSIS build и upload artifact завершились success. Artifact `WorkDesk-Windows-Installer`, хранится 14 дней. Это не runtime-тест.
+Предыдущий подтверждённый Windows NSIS build: Actions run #30, commit `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`, success. Это CI build, не runtime-test.
 
-Пользователь ранее подтвердил работу основных функций предыдущей desktop-сборки. Прежний путь установки до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`. Новый путь и установка поверх старой версии не проверены.
+Updater client skeleton подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка, согласие до установки.
 
-Updater client skeleton подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка, согласие до установки. Реальная доставка не активирована: public key placeholder, `createUpdaterArtifacts=false`, signing secrets, release workflow и `latest.json` отсутствуют. Не называть updater работающим.
+В commit `5568d6a8e55448638eb2a185ff903690148fd6c1` подготовлен release pipeline:
+- `.github/workflows/release.yml` запускается только при push tag `v*`.
+- `tauri-apps/tauri-action@v1` собирает/подписывает NSIS updater, публикует GitHub Release и updater manifest.
+- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer между tag, `tauri.conf.json`, `package.json`, `Cargo.toml`, затем генерирует временный `src-tauri/tauri.release.conf.json` с updater artifacts, public key и `requireSignedVersion=true`.
+- Обычный desktop-check не требует signing key и не создаёт updater artifacts.
+- Никакой private key не должен попадать в public repository, logs или Actions artifacts.
 
-Иконка генерируется `scripts/prepare-icon.mjs` перед npm-командами Tauri; Cargo fallback находится в `src-tauri/build.rs`. Текущая генерация создаёт минимальную иконку, не оригинальный ImageGen asset. Desktop shortcut отдельно не подтверждён настройкой.
+**Реальная доставка пока не активирована:** владелец должен создать ключ в Codespaces и добавить GitHub Actions Variable `TAURI_UPDATER_PUBLIC_KEY` и Secret `TAURI_SIGNING_PRIVATE_KEY`. Инструкция в `docs/UPDATER.md`. Парольный Secret опционален. Не запускать release tag до настройки ключей. Не выпускать текущую версию `v0.1.0` как обновление для установленной `0.1.0`; сначала синхронно поднять версии в трёх файлах.
+
+Приватный ключ хранить в надёжной резервной копии. Потеря ключа означает, что клиенты, доверяющие текущему public key, не смогут получить обновления с новым ключом без отдельной процедуры смены доверия.
 
 ## Обязательные правила GitHub
 
@@ -62,12 +69,11 @@ Updater client skeleton подключён: проверка через 3 сек
 
 ## Следующие шаги
 
-1. Установить последний успешный artifact на Windows, не удаляя старую версию вручную.
-2. Сделать резервную копию данных.
-3. Проверить установку поверх прежней версии, оба портала, навигацию, WorkLog и напоминания.
-4. Проверить иконку, меню Пуск и desktop shortcut.
-5. Проверить сохранность localStorage и SQLite.
-6. Затем отдельно настраивать подписанный updater.
+1. Владелец создаёт ключевую пару через Codespaces по docs/UPDATER.md, добавляет Variable и Secret, сохраняет private key в резервную копию.
+2. Перед первым релизом обновить версию синхронно в `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json`.
+3. Создать tag, совпадающий с новой версией; проверить release workflow и наличие подписанных assets/manifest.
+4. Проверить автообновление на Windows и сохранность Help Desk localStorage / WorkLog SQLite.
+5. Не просить пользователя повторно тестировать desktop app как первый шаг: пользователь уже проверял WorkDesk ранее.
 
 ## Стартовый запрос
 

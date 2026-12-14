@@ -23,10 +23,10 @@ const cargoVersion = cargoToml.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
 
 const versions = [tauriConfig.version, packageJson.version, cargoVersion];
 if (versions.some(version => !version) || new Set(versions).size !== 1) {
-  throw new Error(\`Version mismatch: tauri.conf.json=\${tauriConfig.version}, package.json=\${packageJson.version}, Cargo.toml=\${cargoVersion}\`);
+  throw new Error('Version mismatch: tauri.conf.json=' + tauriConfig.version + ', package.json=' + packageJson.version + ', Cargo.toml=' + cargoVersion);
 }
-if (tag !== \`v\${tauriConfig.version}\`) {
-  throw new Error(\`Tag \${tag} does not match app version v\${tauriConfig.version}. Update all three version fields before tagging.\`);
+if (tag !== 'v' + tauriConfig.version) {
+  throw new Error('Tag ' + tag + ' does not match app version v' + tauriConfig.version + '. Update all three version fields before tagging.');
 }
 
 const releaseConfig = {
@@ -44,4 +44,4 @@ fs.writeFileSync(
   JSON.stringify(releaseConfig, null, 2) + '\n',
   { encoding: 'utf8', flag: 'w' }
 );
-console.log(\`Prepared signed updater config for WorkDesk \${tag}.\`);
+console.log('Prepared signed updater config for WorkDesk ' + tag + '.');
