@@ -1319,3 +1319,54 @@ button:disabled {
     animation-delay: 0ms;
   }
 }
+
+
+/* Навигация между модулями единого приложения */
+.app-header {
+  flex-wrap: wrap;
+}
+.module-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.module-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #D8E0EA;
+  font-weight: 600;
+  text-decoration: none;
+}
+.module-nav-link:hover {
+  border-color: #66758A;
+  background: #FFFFFF12;
+  color: #FFFFFF;
+}
+.module-nav-link.active {
+  border-color: #63758B;
+  background: #FFFFFF18;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .module-nav-link {
+  color: #D6CBC5;
+}
+:root[data-theme="dark"] .module-nav-link.active {
+  border-color: #765D60;
+  background: #FFFFFF12;
+  color: #F0E7DF;
+}
+@media (max-width: 700px) {
+  .app-header {
+    gap: 10px;
+  }
+  .module-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
