@@ -68,7 +68,7 @@ Manifest должен содержать SemVer, release notes, дату и `pla
 
 Сохранять Tauri identifier `ru.oswalldt.helpdesk-worklog`, SQLite `worklog.sqlite` и Help Desk WebView localStorage. Не удалять данные при обновлении. Перед первым тестом обновления сделать резервную копию.
 
-Установка пользователя: `C:\Users\User\AppData\Local\WorkDesk`; это не путь к SQLite.
+Установка пользователя: `C:\Users\User\AppData\Local\Help Desk + WorkLog`; это не путь к SQLite.
 
 ## Проверки
 
