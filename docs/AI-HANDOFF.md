@@ -10,7 +10,7 @@
 - Backup: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
 - Проверить актуальный HEAD перед работой; не полагаться на записанный SHA.
 - Пользователь подтвердил работу установленной desktop-версии.
-- Путь установки: `C:\Users\User\AppData\Local\WorkDesk`.
+- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
 
 ## Читать перед работой
 
