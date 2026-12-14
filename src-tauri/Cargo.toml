@@ -1,7 +1,7 @@
 [package]
 name = "help-desk-worklog"
 version = "0.1.0"
-description = "Unified Help Desk and WorkLog desktop application"
+description = "WorkDesk — Help Desk and WorkLog desktop application"
 authors = ["OSwalldt"]
 edition = "2021"
 
@@ -15,4 +15,5 @@ tauri-plugin-updater = "2"
 chrono = { version = "0.4", features = ["serde"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
