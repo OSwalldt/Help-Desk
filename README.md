@@ -1,34 +1,29 @@
 # WorkDesk
 
-Единое Windows desktop-приложение с двумя самостоятельными порталами: **Help Desk** для заявок и **WorkLog** для учёта фактической деятельности.
+Windows desktop-приложение на Tauri 2 с двумя самостоятельными порталами: **Help Desk** (заявки) и **WorkLog** (учёт фактической деятельности и подготовка ЕО). Порталы остаются отдельными страницами с переключением.
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`
-- Основная ветка: `main` (не менять без согласования)
-- Технологии: HTML, CSS, JavaScript, Vite, Tauri 2, Rust, SQLite
+- `main` и резервные ветки не менять без согласования.
+- Tauri identifier: `ru.oswalldt.helpdesk-worklog` — не менять без анализа данных.
 
-## Текущее состояние
+## Состояние на 14.12.2026
 
-- Desktop-приложение собирается для Windows через GitHub Actions.
-- Help Desk и WorkLog остаются отдельными страницами с переключением.
-- Help Desk хранит данные в WebView localStorage, WorkLog — в SQLite.
-- Пользователь подтвердил, что установленная desktop-версия запускается и основные функции работают.
-- Добавлен клиентский каркас Tauri Updater: проверка при запуске и затем каждую минуту, ручная проверка и запрос согласия. Подпись и публикация релизов ещё требуют настройки.
+- Проверенный HEAD до этого документационного коммита: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
+- GitHub Actions run #30 завершился успешно: Windows NSIS installer собран и загружен как artifact `WorkDesk-Windows-Installer`.
+- Успешная сборка не заменяет установку и тест на Windows.
+- Help Desk хранит данные в WebView localStorage; WorkLog desktop — в SQLite. Хранилища не объединены.
+- Клиентский каркас Tauri Updater добавлен, но реальные подписанные обновления не настроены и не активированы.
 
-## С чего начать
+## Начало работы
 
-1. Прочитать [паспорт проекта](docs/PROJECT-PASSPORT.md).
-2. Прочитать [архитектуру](docs/ARCHITECTURE.md).
-3. Проверить [текущее состояние](docs/DEVELOPMENT-STATUS.md).
-4. Изучить [инструкцию передачи другой ИИ](docs/AI-HANDOFF.md).
-5. Перед изменениями проверить фактический HEAD GitHub.
+Прочитать [паспорт](docs/PROJECT-PASSPORT.md), [архитектуру](docs/ARCHITECTURE.md), [состояние](docs/DEVELOPMENT-STATUS.md), [план](docs/ROADMAP.md), [инструкцию updater](docs/UPDATER.md), [передачу проекта](docs/AI-HANDOFF.md) и [инструкцию Windows](README-WINDOWS.md). Перед действиями проверить актуальный HEAD и CI.
 
-## Документация
+## Правила
 
-- [Паспорт](docs/PROJECT-PASSPORT.md)
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Текущее состояние](docs/DEVELOPMENT-STATUS.md)
-- [План развития](docs/ROADMAP.md)
-- [Автообновление](docs/UPDATER.md)
-- [Передача другой ИИ](docs/AI-HANDOFF.md)
-- [Windows](README-WINDOWS.md)
+- Все новые разработки — в `worklog-tauri-bootstrap`.
+- Сохранять Help Desk и WorkLog как отдельные порталы.
+- Не удалять пользовательские данные и не менять identifier.
+- Один логически завершённый набор изменений — один commit и один push.
+- Код и связанную документацию обновлять вместе; не создавать отдельный commit на каждый файл.
+- Не запускать лишние Actions, не переписывать историю и не менять защищённые ветки без разрешения.

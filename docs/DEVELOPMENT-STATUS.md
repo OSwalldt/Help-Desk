@@ -1,62 +1,62 @@
-# Текущее состояние разработки
+# Текущее состояние WorkDesk
 
 Дата: 14.12.2026. Ветка: `worklog-tauri-bootstrap`.
 
-## Проверено пользователем
+## Проверено пользователем ранее
 
-- Windows installer установлен и запущен.
-- Пользователь сообщил, что основные функции работают как в браузере.
-- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
+- Пользователь устанавливал предыдущую desktop-сборку и сообщил, что приложение запускается и основные функции работают как в браузере.
+- Прежний путь до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
+- Это не подтверждает установку текущей версии WorkDesk поверх старой.
 
-## Реализовано до updater
+## Последнее состояние GitHub до этого документационного коммита
 
-- Tauri 2 Windows desktop app.
-- Два самостоятельных портала и навигация.
-- WorkLog start/switch/finish, сегодняшняя хронология и SQLite.
-- Напоминание WorkLog каждые 15 минут.
-- Help Desk с существующим WebView localStorage.
-- CI Windows NSIS build.
+- HEAD: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
+- Commit: `Align Windows install guide with WorkDesk workflow name`.
+- Actions run #30: https://github.com/OSwalldt/Help-Desk/actions/runs/49258729153
+- Conclusion: **success**. Checkout, Node, Rust, npm install, Tauri build и upload artifact завершились успешно.
+- Artifact: `WorkDesk-Windows-Installer`, около 3.81 MB, срок хранения 14 дней (до 28.12.2026 09:58 UTC).
+- Сборка подтверждена; установка на пользовательском ПК и сохранность существующих данных ещё не проверены.
 
-## Последнее состояние
+## Реализовано в ветке
 
-- CI run `49256172588` для commit `15fe9b0` завершился ошибкой компиляции: отсутствовала зависимость `serde_json`; зависимость добавлена в рабочую ветку.
-- Новая сборка после исправления и переименования ещё не подтверждена успешным CI; не устанавливать её до появления успешного artifact.
+- Tauri 2 Windows desktop WorkDesk.
+- Два самостоятельных портала Help Desk и WorkLog с переключением.
+- WorkLog Rust backend + SQLite: начало, переключение, завершение деятельности, сегодняшняя хронология.
+- Ограничение одной активной записи.
+- Напоминание WorkLog через 15 минут без подтверждения.
+- Help Desk WebView localStorage.
+- Browser preview WorkLog с отдельным localStorage.
+- Windows NSIS CI build.
+- Название WorkDesk при сохранении внутренних названий порталов.
+- Сохранён identifier `ru.oswalldt.helpdesk-worklog`.
+- Клиентский каркас Tauri Updater и ручная проверка.
 
-- Название desktop-приложения: WorkDesk.
-- Внутренние порталы по-прежнему называются Help Desk и WorkLog.
-- Идентификатор приложения сохранён: `ru.oswalldt.helpdesk-worklog`.
-- Для Windows-иконки добавлен генератор `scripts/prepare-icon.mjs`; он создаёт `src-tauri/icons/icon.ico` перед командами Tauri.
-- В Cargo добавлена отсутствовавшая зависимость `serde_json`, из-за которой сборка commit `15fe9b0` завершилась ошибкой.
+## Updater: не активирован
 
-## Добавлено текущим изменением (ещё не прошло CI)
+Проверка кода запланирована через 3 секунды после старта и затем каждые 60 секунд. Подключены JS/Rust plugins, capability permissions и UI проверки. Реальные обновления не готовы:
+- public key — placeholder;
+- `createUpdaterArtifacts=false`;
+- signing secrets не настроены;
+- release workflow и GitHub Release/manifest `latest.json` не созданы.
 
-- Tauri updater/process dependencies, Rust plugin initialization, capability permissions.
-- Проверка при запуске через 3 секунды, далее каждые 60 секунд.
-- Ручная кнопка проверки в обоих порталах.
-- Диалог с текущей/новой версией и release notes; установка только после согласия.
-- Отказ от той же версии запоминается, но ручная проверка может предложить её снова.
+Не утверждать, что updater работает, пока не выполнен подписанный upgrade-тест.
 
-## Блокеры реального обновления
+## Открытые проверки
 
-- В конфигурации пока placeholder публичного ключа.
-- `createUpdaterArtifacts=false`.
-- GitHub Actions Secrets не настроены.
-- GitHub Release и manifest `latest.json` не опубликованы.
-- Поэтому updater ещё не готов к доставке реальных обновлений.
+1. Установить artifact run #30 на Windows, не удаляя прежнюю версию вручную.
+2. До установки сделать резервную копию Help Desk localStorage и WorkLog SQLite безопасным способом.
+3. Проверить поведение установки поверх прежней версии.
+4. Проверить запуск обоих порталов, навигацию, WorkLog и 15-минутное напоминание.
+5. Проверить иконку, меню Пуск и desktop shortcut.
+6. Проверить сохранность данных после установки и повторного запуска.
+7. Отдельно завершить настройку подписанного updater.
 
-## Следующие действия
-
-1. Дождаться CI и исправить ошибки сборки.
-2. Пользователь устанавливает тестовую сборку поверх предыдущей и проверяет запуск.
-3. Создать ключ Tauri signer локально по [UPDATER.md](UPDATER.md); передать только публичный ключ.
-4. Владелец добавляет приватный ключ/пароль в GitHub Actions Secrets самостоятельно.
-5. Включить updater artifacts и настроить Release pipeline.
-6. Проверить реальный upgrade и сохранность данных.
-
-## Важные ограничения
+## Ограничения
 
 - Help Desk localStorage и WorkLog SQLite не объединены.
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
-- Не удалять SQLite/localStorage.
-- Не менять main и backup branches без разрешения.
-- Обновлять справочники в том же commit, что и код.
+- Не удалять хранилища.
+- Не менять `main` и backup branches без разрешения.
+- Не force push и не переписывать историю.
+- Один набор связанных изменений — один commit и один push.
+- Успешная компиляция не заменяет тест на реальной Windows-системе.

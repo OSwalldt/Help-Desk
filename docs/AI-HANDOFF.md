@@ -1,16 +1,15 @@
-# Передача проекта другой ИИ
+# Передача проекта WorkDesk другой ИИ
 
-Обязательная точка входа для нового чата или разработчика.
+Обязательная точка входа для нового чата. Документация помогает сориентироваться, но перед действиями актуальный GitHub HEAD и код — источник истины.
 
 ## Репозиторий и правила
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без разрешения.
-- Backup: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- Проверить актуальный HEAD перед работой; не полагаться на записанный SHA.
-- Пользователь подтвердил работу установленной desktop-версии.
-- Путь установки: `C:\Users\User\AppData\Local\Help Desk + WorkLog`.
+- Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
+- HEAD перед этим документационным обновлением: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`; после коммита проверить новый HEAD.
+- Перед каждой задачей получить актуальный HEAD, последние commits и CI.
 
 ## Читать перед работой
 
@@ -22,48 +21,54 @@
 6. docs/UPDATER.md
 7. README-WINDOWS.md
 
-После чтения проверить актуальный HEAD, последние commits и затрагиваемые исходники.
+## Название и цель
 
-## Имя и ограничения
+Desktop-приложение — **WorkDesk**. Внутренние самостоятельные порталы — **Help Desk** и **WorkLog**. Tauri identifier `ru.oswalldt.helpdesk-worklog` не менять без анализа.
 
-- Имя desktop-приложения: WorkDesk.
-- Внутренние порталы сохраняют названия Help Desk и WorkLog.
-- Tauri identifier остаётся `ru.oswalldt.helpdesk-worklog`.
-- Значок генерируется `scripts/prepare-icon.mjs` перед запуском Tauri CLI.
+Одно Windows desktop-приложение Tauri 2 с сохранением перехода Help Desk ↔ WorkLog. Не объединять порталы в один экран и не переписывать стабильный Help Desk без необходимости.
 
-## Цель и ограничения
+WorkLog: одна активная деятельность, напоминание каждые 15 минут, пропуски не заполнять фиктивно. Не добавлять дублирующий таймер задач: пользователь уже фиксирует время задач в Help Desk.
 
-Одно Windows desktop приложение с двумя отдельными порталами Help Desk и WorkLog. Сохранять навигацию между ними. Не переписывать стабильный Help Desk без необходимости. Не считать localStorage и SQLite общей БД. Не менять Tauri identifier `ru.oswalldt.helpdesk-worklog`. Не удалять данные. Не публиковать приватные ключи, пароли и токены.
+## Хранилища
 
-## Состояние updater
+- Help Desk: WebView localStorage.
+- WorkLog desktop: SQLite `worklog.sqlite`, путь через Tauri `app.path().app_data_dir()`.
+- WorkLog browser preview: отдельный localStorage `helpdesk_worklog_entries_v1`.
+- Хранилища не объединены и не синхронизируются.
+- Миграция старых заявок не требуется.
+- Не удалять данные, не пересоздавать БД, не менять identifier.
 
-- Ветка содержит клиентский каркас Tauri Updater.
-- `js/updater.js`: проверка через 3 секунды после запуска и далее каждые 60 секунд (`CHECK_INTERVAL_MS = 60_000`).
-- Ручная кнопка проверки есть в обоих порталах.
-- Пользователь подтверждает установку; отказ от версии запоминается, сервер продолжает опрашиваться.
-- Rust plugins и capability permissions добавлены.
-- Реальное обновление пока НЕ готово: публичный ключ placeholder, `createUpdaterArtifacts=false`, GitHub Actions Secrets и GitHub Releases не настроены.
-- Следующий шаг: CI, затем локальная генерация ключа пользователем. В чат передать только public key; private key и пароль добавить в GitHub Actions Secrets самостоятельно.
-- Инструкции: docs/UPDATER.md.
+## Сборка и updater
 
-## Правила разработки
+На 14.12.2026 последний подтверждённый Actions run #30: https://github.com/OSwalldt/Help-Desk/actions/runs/49258729153, commit `bb89688`. Windows NSIS build и upload artifact завершились success. Artifact `WorkDesk-Windows-Installer`, хранится 14 дней. Это не runtime-тест.
 
-- Русский язык, конкретные действия, честный статус.
-- Продолжать в существующей тестовой ветке.
-- Не делать несвязанные commits.
-- Существенные изменения кода и соответствующую документацию коммитить вместе.
-- Не запускать стабильный release на каждый push.
-- Не менять main и backup branches без разрешения.
+Пользователь ранее подтвердил работу основных функций предыдущей desktop-сборки. Прежний путь установки до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`. Новый путь и установка поверх старой версии не проверены.
 
-## Следующий шаг
+Updater client skeleton подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка, согласие до установки. Реальная доставка не активирована: public key placeholder, `createUpdaterArtifacts=false`, signing secrets, release workflow и `latest.json` отсутствуют. Не называть updater работающим.
 
-1. Проверить CI текущего commit.
-2. Если успешно — установить тестовую сборку поверх предыдущей.
-3. Создать Tauri signer key pair локально по docs/UPDATER.md.
-4. Передать только public key.
-5. Добавить private key/password в GitHub Actions Secrets самостоятельно.
-6. Включить updater artifacts, добавить release workflow, опубликовать test prerelease и проверить upgrade.
+Иконка генерируется `scripts/prepare-icon.mjs` перед npm-командами Tauri; Cargo fallback находится в `src-tauri/build.rs`. Текущая генерация создаёт минимальную иконку, не оригинальный ImageGen asset. Desktop shortcut отдельно не подтверждён настройкой.
 
-## Стартовый запрос другой ИИ
+## Обязательные правила GitHub
 
-«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Продолжай с DEVELOPMENT-STATUS.md и обновляй документацию вместе с существенными изменениями кода».
+- Все разработки — только в `worklog-tauri-bootstrap`.
+- Один логически завершённый набор файлов — один commit и один push.
+- Для многфайловых изменений Git Data API: blobs → один tree → один commit → одно обновление branch ref.
+- Не делать одиночные file-update операции по очереди: каждый такой commit может инициировать Actions.
+- Перед обновлением ref сверить HEAD и использовать expected SHA; force не применять.
+- Не force push, не переписывать историю, не удалять и не массово отменять Actions без разрешения.
+- Не запускать лишние сборки.
+- Код и документацию коммитить вместе.
+- В финале указывать commit и фактический CI status; compile не выдавать за runtime test.
+
+## Следующие шаги
+
+1. Установить последний успешный artifact на Windows, не удаляя старую версию вручную.
+2. Сделать резервную копию данных.
+3. Проверить установку поверх прежней версии, оба портала, навигацию, WorkLog и напоминания.
+4. Проверить иконку, меню Пуск и desktop shortcut.
+5. Проверить сохранность localStorage и SQLite.
+6. Затем отдельно настраивать подписанный updater.
+
+## Стартовый запрос
+
+«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions. Обновляй документацию вместе с кодом».

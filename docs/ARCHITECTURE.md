@@ -1,97 +1,95 @@
-# Архитектура Help Desk + WorkLog
+# Архитектура WorkDesk
 
-Дата актуализации: 14.12.2026  
-Рабочая ветка: `worklog-tauri-bootstrap`
+Актуально на 14.12.2026. Рабочая ветка: `worklog-tauri-bootstrap`.
 
 ## 1. Общая схема
 
-Одно приложение Tauri 2 содержит два отдельных frontend-модуля:
+Одно приложение Tauri 2 содержит два самостоятельных frontend-портала и окно напоминания:
 - `index.html` — Help Desk.
 - `worklog.html` — WorkLog.
 - `reminder.html` — отдельное окно напоминания WorkLog.
 
-Vite собирает frontend в `dist/`. Tauri открывает собранные страницы в WebView. В desktop-сборке страницы работают локально внутри приложения; браузерный режим WorkLog сохранён для preview и использует отдельное локальное хранилище браузера.
+Vite собирает frontend в `dist/`; Tauri открывает локальные страницы в WebView. Переключение между порталами сохраняется. Browser preview WorkLog использует отдельное хранилище и не синхронизируется с desktop SQLite.
 
-## 2. Стек и ключевые файлы
+## 2. Основные файлы
 
 | Файл | Назначение |
 |---|---|
-| `package.json` | npm scripts и зависимости Vite/Tauri |
-| `vite.config.js` | multipage сборка страниц |
-| `index.html` | страница Help Desk |
-| `worklog.html` | страница WorkLog |
-| `reminder.html` | содержимое окна напоминания |
-| `js/app.js` и другие `js/*` | логика Help Desk |
-| `js/worklog.js` | интерфейс, переключение backend/browser режима WorkLog |
-| `js/reminder.js` | действия окна напоминания |
-| `css/*` | стили модулей |
-| `src-tauri/tauri.conf.json` | настройки приложения, окна и сборки |
-| `src-tauri/src/main.rs` | Rust backend, SQLite, команды и планировщик |
-| `src-tauri/capabilities/default.json` | разрешения WebView окон |
-| `.github/workflows/desktop-check.yml` | CI сборка Windows installer |
+| `package.json` | npm scripts и зависимости |
+| `vite.config.js` | multipage сборка |
+| `index.html`, `worklog.html` | страницы порталов |
+| `reminder.html` | окно напоминания |
+| `js/*`, `css/*` | frontend и стили |
+| `js/updater.js` | клиентская проверка обновлений |
+| `src-tauri/tauri.conf.json` | имя, identifier, окна, bundle, updater config |
+| `src-tauri/src/main.rs` | Rust backend WorkLog, SQLite, команды, планировщик |
+| `src-tauri/build.rs` | fallback генерация ICO на Cargo build |
+| `src-tauri/capabilities/default.json` | разрешения окон и updater |
+| `scripts/prepare-icon.mjs` | генерация ICO перед npm-командами Tauri |
+| `.github/workflows/desktop-check.yml` | Windows CI/NSIS installer |
 
-Перед изменениями сверять список с фактическим деревом репозитория.
+Сверять список с фактическим деревом перед изменениями.
 
 ## 3. Навигация
 
-Help Desk и WorkLog — самостоятельные HTML-страницы. Навигация реализована обычными ссылками между `index.html` и `worklog.html`. Не объединять их в одну страницу и не удалять переключатель без прямого решения пользователя.
+Help Desk и WorkLog — отдельные HTML-документы, не один SPA-экран. Не объединять и не удалять переключение без решения пользователя.
 
-## 4. Хранение данных — текущее разделённое состояние
+## 4. Хранение данных
 
 ### Help Desk
-- Использует существующую логику `localStorage` внутри WebView.
-- Хранение заявок и счётчиков остаётся на устройстве.
-- Код хранения находится в Help Desk JS-модуле (в том числе `js/storage.js`).
-- Данные старого браузерного профиля автоматически не переносятся в desktop WebView.
+- Существующая логика хранит данные в WebView `localStorage`.
+- Хранилище локальное на устройстве.
+- Браузерный профиль и Tauri WebView — разные среды; автоматический перенос не предполагается.
+- Миграция старых заявок не требуется.
 
-### WorkLog
-- Desktop: Rust backend через Tauri commands, SQLite.
-- Имя файла БД: `worklog.sqlite`.
-- Путь строится через Tauri `app.path().app_data_dir()`; не зашит вручную в код.
-- Таблица `time_entries` содержит идентификатор, источник, ticket_id (пока не используется для связи), категорию, описание, начало/конец и служебные временные отметки.
-- SQLite trigger запрещает наличие более одной активной записи.
-- База работает с `journal_mode=WAL`.
+### WorkLog desktop
+- Rust backend через Tauri commands и SQLite.
+- Имя БД: `worklog.sqlite`.
+- Путь определяется через `app.path().app_data_dir()`, не рядом с EXE.
+- `time_entries`: id, source, ticket_id, category, description, started_at_ms, ended_at_ms, last_prompt_ms, created_at_ms.
+- SQLite triggers защищают правило одной активной записи.
+- Используется `journal_mode=WAL`.
 
-### WorkLog в браузере
-- Использует `localStorage` с ключом `helpdesk_worklog_entries_v1`.
+### WorkLog browser preview
+- localStorage key: `helpdesk_worklog_entries_v1`.
 - Не синхронизируется с desktop SQLite.
 
-### Важно
-Help Desk localStorage и WorkLog SQLite **не объединены**. Не описывать их как общую БД. Перенос Help Desk на общий backend требует отдельного проектирования миграции и сохранения старых данных.
+**Хранилища не объединены.** Общее хранилище требует отдельного проекта миграции и резервирования.
 
-## 5. Rust backend WorkLog
+## 5. Rust backend
 
-В `src-tauri/src/main.rs` реализованы команды:
-- `get_active_activity`
-- `start_activity`
-- `finish_activity`
-- `acknowledge_activity`
-- `update_active_description`
-- `get_today_entries`
-- `open_main_window`
+В `src-tauri/src/main.rs` зарегистрированы команды:
+`get_active_activity`, `start_activity`, `finish_activity`, `acknowledge_activity`, `update_active_description`, `get_today_entries`, `open_main_window`.
 
-Запуск новой записи закрывает предыдущую активную запись в транзакции. Напоминание проверяется фоновым потоком с коротким интервалом; если активная запись не подтверждалась 15 минут, создаётся отдельное окно `reminder`.
+Новая запись закрывает предыдущую в транзакции. Фоновый поток проверяет напоминание каждые 10 секунд; при отсутствии подтверждения 15 минут создаётся окно `reminder`.
 
-Окно напоминания настроено always-on-top, non-minimizable, non-closable; обработчик блокирует CloseRequested. Не менять эти свойства без проверки на реальной Windows-сборке.
+Окно настроено always-on-top, non-minimizable и non-closable; CloseRequested блокируется. Поведение необходимо проверять на реальной Windows-сборке.
 
-## 6. Сборка
+## 6. Сборка и CI
 
-- Vite: `npm run build`.
-- Tauri dev: `npm run tauri dev`.
-- Tauri release build: `npm run tauri build`.
-- CI: `.github/workflows/desktop-check.yml`, Windows latest, Node 22, Rust stable MSVC.
-- Текущий bundle target: NSIS.
-- Текущий артефакт Actions — ZIP с NSIS installer, срок хранения 14 дней.
+```powershell
+npm install
+npm run build
+npm run tauri dev
+npm run tauri build
+```
 
-## 7. Идентификатор и данные приложения
+Workflow `.github/workflows/desktop-check.yml`: Windows latest, Node 22, Rust stable/MSVC, NSIS. Artifact `WorkDesk-Windows-Installer` — ZIP с EXE, retention 14 дней. Trigger: push в `worklog-tauri-bootstrap`, workflow_dispatch и pull request в `main`.
 
-В `src-tauri/tauri.conf.json`:
-- productName: `Help Desk + WorkLog`
-- version: `0.1.0`
-- identifier: `ru.oswalldt.helpdesk-worklog`
+Последняя подтверждённая сборка до этого документационного коммита: run #30, commit `bb89688`, conclusion success. Это подтверждает сборку и загрузку artifact, не установку и runtime-тест.
 
-Не менять identifier: он участвует в системной идентичности приложения и расположении app-data. Обновление должно ставиться поверх существующей установки и сохранять пользовательские данные.
+## 7. Идентификатор и установка
 
-## 8. Автообновление
+Конфигурация: `productName=WorkDesk`, `version=0.1.0`, `identifier=ru.oswalldt.helpdesk-worklog`. NSIS: `installMode=currentUser`, `startMenuFolder=WorkDesk`.
 
-Пока не реализовано. Предпочтительная архитектура — официальный Tauri v2 updater plugin, HTTPS endpoint на GitHub Releases, подписанные NSIS updater artifacts и явное подтверждение пользователя. Детальный план, секреты и тесты описаны в [UPDATER.md](UPDATER.md).
+Старый путь, сообщённый пользователем до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`. Новый путь и установка поверх прежней версии не проверены. Не обещать сохранность данных без практической проверки и резервной копии.
+
+В конфигурации нет отдельной подтверждённой настройки desktop shortcut; не утверждать, что ярлык рабочего стола будет создан.
+
+## 8. Иконка
+
+Bundle ссылается на `src-tauri/icons/icon.ico`. ICO генерируется `scripts/prepare-icon.mjs` перед npm-командами Tauri; в `src-tauri/build.rs` есть fallback. Текущая автоматическая иконка минимальная, не оригинальная ImageGen-иконка. CI прошёл, но отображение и качество иконки в установленном приложении отдельно не проверены.
+
+## 9. Updater
+
+Клиентский код и Tauri plugins подключены, но реальная доставка не активирована: public key placeholder, `createUpdaterArtifacts=false`, signing secrets, release workflow и `latest.json` отсутствуют. Проверка запланирована через 3 секунды после запуска и затем раз в 60 секунд; есть ручная проверка. См. [UPDATER.md](UPDATER.md).

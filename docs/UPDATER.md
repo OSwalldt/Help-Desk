@@ -1,89 +1,100 @@
 # Встроенное обновление WorkDesk
 
-Дата: 14.12.2026.
+Актуально на 14.12.2026.
 
-## Желаемое поведение
+## Текущее состояние
 
-- Проверка при запуске и затем каждые **60 секунд**.
-- Интервал задаётся `CHECK_INTERVAL_MS` в `js/updater.js`; для увеличения, например, до 5 минут использовать `5 * 60_000`.
-- Проверка не блокирует открытие порталов.
-- При обнаружении новой версии показываются номер версии, текущая версия и release notes.
-- До загрузки/установки запрашивается согласие.
-- Отказ от конкретной версии запоминается; сервер продолжает опрашиваться каждую минуту, повторное предложение той же версии можно вызвать вручную.
-- Сетевые ошибки не мешают работе и не создают повторяющихся уведомлений.
-- Установка только через Tauri Updater с обязательной проверкой подписи.
+Клиентский каркас updater подключён и проходит Windows CI (run #30, commit `bb89688`). Реальная доставка обновлений **не активирована**.
 
-## Что добавлено в код (ожидает CI)
+В коде:
+- JS dependencies `@tauri-apps/plugin-updater`, `@tauri-apps/plugin-process`.
+- Rust plugins `tauri-plugin-updater`, `tauri-plugin-process`.
+- Capability permissions updater и restart.
+- `js/updater.js`: проверка через 3 секунды после запуска, затем каждые 60 секунд.
+- Ручная проверка в обоих порталах.
+- Диалог с информацией о версии/release notes и запросом согласия.
 
-- npm: `@tauri-apps/plugin-updater`, `@tauri-apps/plugin-process`.
-- Rust: `tauri-plugin-updater`, `tauri-plugin-process`.
-- Разрешения updater и restart в capability.
-- `js/updater.js`: проверка через 3 секунды после запуска, затем раз в 60 секунд; ручная кнопка в обоих порталах; подтверждение; установка и перезапуск.
+Не настроено:
+- действительный public key (сейчас placeholder);
+- private signing key и GitHub Actions Secrets;
+- updater artifacts (`createUpdaterArtifacts=false`);
+- release workflow;
+- опубликованный GitHub Release и manifest `latest.json`.
 
-Это клиентский каркас. Реальные обновления не заработают до настройки ключа и первого GitHub Release.
+Следовательно, приложение пока не может получать и устанавливать реальные опубликованные обновления.
 
-## Настройка ключа владельцем проекта
+## Планируемое поведение
 
-### 1. Создать пару локально
+- Проверять после запуска и затем каждые 60 секунд, не блокируя открытие порталов.
+- Показывать текущую/новую версии и release notes.
+- Получать согласие до загрузки и установки.
+- Не повторять навязчиво предложение отклонённой версии; ручная проверка доступна.
+- Сетевые ошибки не должны мешать работе.
+- Использовать Tauri Updater с обязательной проверкой подписи.
 
-В PowerShell в корне проекта:
+## Создание ключа владельцем
+
+В PowerShell из корня проекта:
 
 ```powershell
 npm install
-npm run tauri signer generate -- -w "$env:USERPROFILE\.tauri\helpdesk-worklog.key"
+npm run tauri signer generate -- -w "$env:USERPROFILE\.tauri\workdesk.key"
 ```
 
-Задать пароль, если CLI его запросит. Сохранить приватный файл и пароль в защищённых резервных местах. **Не отправлять приватный ключ и пароль в чат и не добавлять в Git.**
+Сохранить private key и пароль в защищённых местах. **Не отправлять приватный ключ или пароль в чат и не добавлять в Git.** Команда выводит public key; только его можно передать для замены placeholder в `src-tauri/tauri.conf.json`.
 
-Команда выведет публичный ключ. Передать помощнику только публичный ключ для замены `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY` в `src-tauri/tauri.conf.json`.
+## GitHub Actions Secrets
 
-### 2. Добавить GitHub Actions Secrets
+GitHub → Settings → Secrets and variables → Actions:
 
-В GitHub: Settings → Secrets and variables → Actions → New repository secret.
-
-- `TAURI_SIGNING_PRIVATE_KEY` — содержимое приватного ключа.
+- `TAURI_SIGNING_PRIVATE_KEY` — содержимое private key.
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль, если задан.
 
-Секреты добавляет владелец самостоятельно; не передавать их в чат.
+Секреты добавляет владелец самостоятельно.
 
-### 3. Включить подписанные артефакты и релизы
+## Включение release pipeline
 
-После добавления публичного ключа и Actions Secrets:
-- установить `bundle.createUpdaterArtifacts: true`;
-- передать Secrets в CI build job;
-- настроить ручной release workflow по version tag;
-- публиковать NSIS installer, updater bundle, signature и `latest.json` в GitHub Release.
+После создания ключа:
+1. Установить public key в конфигурацию.
+2. Включить `bundle.createUpdaterArtifacts: true`.
+3. Передать signing secrets в release build job.
+4. Создать отдельный release workflow по version tag или ручному запуску.
+5. Публиковать installer, updater bundle, signature и `latest.json` в GitHub Release.
+6. Не публиковать Release при обычном push в рабочую ветку.
 
-Обычный push в рабочую ветку не должен публиковать Release.
+Перед реализацией проверить точный manifest format и platform target по документации версии Tauri plugin в проекте.
 
-## Endpoint и manifest
+## Endpoint
 
-Планируемый URL:
+Планируемый endpoint:
 
 `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`
 
-Manifest должен содержать SemVer, release notes, дату и `platforms.windows-x86_64.url` с URL updater bundle, а также соответствующую строку подписи из `.sig`.
+Manifest должен содержать SemVer, release notes, дату и платформенную запись с URL updater bundle и подписью. Не публиковать manifest до создания и проверки подписанного bundle.
 
 ## Сохранность данных
 
-Сохранять Tauri identifier `ru.oswalldt.helpdesk-worklog`, SQLite `worklog.sqlite` и Help Desk WebView localStorage. Не удалять данные при обновлении. Перед первым тестом обновления сделать резервную копию.
+- Не менять identifier `ru.oswalldt.helpdesk-worklog`.
+- Не удалять SQLite `worklog.sqlite` и Help Desk WebView localStorage.
+- Перед первым upgrade сделать резервную копию.
+- Проверить установку поверх существующей версии и сохранность данных.
 
-Установка пользователя: `C:\Users\User\AppData\Local\Help Desk + WorkLog`; это не путь к SQLite.
+Прежний путь установки, сообщённый до переименования: `C:\Users\User\AppData\Local\Help Desk + WorkLog`. Это не путь к SQLite и не подтверждение нового пути WorkDesk.
 
 ## Проверки
 
-- [ ] CI build проходит.
-- [ ] Проверка выполняется при запуске и каждые 60 секунд.
-- [ ] Нет обновления — нет отвлекающего уведомления.
-- [ ] Обновление обнаруживается и отображает release notes.
-- [ ] «Позже» не устанавливает пакет.
+- [x] Текущая интеграция компилируется в Windows CI (run #30).
+- [ ] Проверка при запуске и по таймеру подтверждена на Windows.
+- [ ] Обнаружение версии с опубликованного manifest.
+- [ ] Корректное отображение release notes.
+- [ ] Отказ от установки не устанавливает пакет.
 - [ ] Ручная проверка работает.
 - [ ] Неверная подпись отклоняется.
 - [ ] Сетевая ошибка не мешает работе.
 - [ ] Новая версия устанавливается и запускается.
-- [ ] Help Desk и WorkLog данные сохраняются.
+- [ ] Данные Help Desk и WorkLog сохраняются.
 
-## Официальные источники
+## Официальная документация
 
 - https://v2.tauri.app/plugin/updater/
-- https://tauri.app/reference/javascript/updater/
+- https://v2.tauri.app/reference/cli/
