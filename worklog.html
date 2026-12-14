@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (localStorage.getItem('helpdesk-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch (_) {}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon_v10.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/worklog.css">
+  <title>WorkLog — учёт деятельности</title>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="app-brand">
+        <div class="app-logo" aria-hidden="true">WL</div>
+        <div class="app-brand-text">
+          <h1>WORKLOG</h1>
+          <span>Учёт рабочего дня</span>
+        </div>
+      </div>
+      <nav class="module-nav" aria-label="Разделы приложения">
+        <a class="module-nav-link" href="index.html">Help Desk</a>
+        <a class="module-nav-link active" href="worklog.html" aria-current="page">WorkLog</a>
+      </nav>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Переключить тему" aria-pressed="false">
+        <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+        <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>
+        <span class="theme-toggle-label">Тема</span>
+      </button>
+    </header>
+
+    <main class="app-content worklog-content">
+      <section class="worklog-panel active-panel">
+        <div class="worklog-section-heading">
+          <div>
+            <h2>Текущая деятельность</h2>
+            <p>В каждый момент времени учитывается только одна активная запись.</p>
+          </div>
+          <span class="worklog-live-indicator"><i></i> Учёт активности</span>
+        </div>
+
+        <div id="activeActivity" class="active-activity empty-active">
+          <div class="active-activity-icon">◷</div>
+          <div class="active-activity-copy">
+            <strong>Деятельность не выбрана</strong>
+            <span>Выбери категорию и начни запись рабочего времени.</span>
+          </div>
+          <div class="active-duration" id="activeDuration">—</div>
+        </div>
+
+        <form id="activityForm" class="activity-form">
+          <div class="activity-form-heading">
+            <h3>Начать деятельность</h3>
+            <span>При запуске новой записи предыдущая будет завершена.</span>
+          </div>
+          <div class="activity-form-grid">
+            <div class="activity-field">
+              <label for="activityCategory">Категория</label>
+              <select id="activityCategory" required>
+                <option value="Эффективная работа">Эффективная работа</option>
+                <option value="Внутренняя рабочая деятельность">Внутренняя рабочая деятельность</option>
+                <option value="Ожидание">Ожидание</option>
+                <option value="Простой">Простой</option>
+              </select>
+            </div>
+            <div class="activity-field activity-description-field">
+              <label for="activityDescription">Чем занимаешься</label>
+              <input id="activityDescription" maxlength="500" placeholder="Например: анализ ошибки обмена в 1С">
+            </div>
+          </div>
+          <div class="activity-form-actions">
+            <button type="submit" class="primary" id="startActivityButton">Начать деятельность</button>
+            <button type="button" id="finishActivityButton" disabled>Завершить текущую</button>
+          </div>
+          <p id="worklogError" class="worklog-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="worklog-panel">
+        <div class="worklog-section-heading">
+          <div>
+            <h2>Хронология за сегодня</h2>
+            <p>Фактические интервалы, сохранённые в общей базе приложения.</p>
+          </div>
+          <button type="button" id="refreshEntriesButton" class="refresh-entries-button">Обновить</button>
+        </div>
+        <div id="todayEntries" class="today-entries">
+          <div class="empty">Загрузка записей…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="js/worklog.js"></script>
+</body>
+</html>
