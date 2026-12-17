@@ -7,14 +7,15 @@ Windows desktop-приложение на Tauri 2 с двумя самостоя
 - `main` и резервные ветки не менять без согласования.
 - Tauri identifier: `ru.oswalldt.helpdesk-worklog` — не менять без анализа данных.
 
-## Состояние на 14.12.2026
+## Состояние на 17.12.2026
 
 - Windows NSIS installer собирается через GitHub Actions.
 - Help Desk хранит данные в WebView localStorage; WorkLog desktop — в SQLite. Хранилища не объединены.
-- Клиентский Tauri Updater реализован.
-- Release pipeline подготовлен: подписанные обновления публикуются только при отправке SemVer-тега `v*`.
-- Для активации доставки владелец должен добавить signing key в GitHub Actions Variable/Secrets; инструкция — [docs/UPDATER.md](docs/UPDATER.md).
-- Подписанный релиз и обновление на Windows ещё не проверены.
+- Клиентский Tauri Updater реализован: автоматическая проверка при запуске и периодическая проверка, а также ручная проверка.
+- Release pipeline настроен: подписанные обновления публикуются по SemVer-тегу `v*`.
+- Ключевая пара Tauri updater создана владельцем локально; владелец подтвердил добавление `TAURI_UPDATER_PUBLIC_KEY` в Repository Variables и `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` в Repository Secrets.
+- Код подготовлен к версии `0.1.1`. Первый подписанный GitHub Release ещё не опубликован.
+- Установленная версия `0.1.0` была собрана с placeholder public key. Первый переход на подписанную `0.1.1` потребует ручной установки нового установщика; последующие версии смогут обновляться встроенным механизмом после успешной проверки.
 
 ## Начало работы
 

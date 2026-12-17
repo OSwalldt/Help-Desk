@@ -2,7 +2,7 @@
 
 ## Получение установщика
 
-Откройте [GitHub Actions](https://github.com/OSwalldt/Help-Desk/actions), выберите успешный workflow **WorkDesk Windows desktop build** ветки `worklog-tauri-bootstrap`, скачайте artifact `WorkDesk-Windows-Installer`, распакуйте ZIP и запустите EXE.
+После публикации подписанного релиза установщик будет доступен на странице [GitHub Releases](https://github.com/OSwalldt/Help-Desk/releases). Временные CI-сборки также доступны в [GitHub Actions](https://github.com/OSwalldt/Help-Desk/actions): выберите успешный workflow **WorkDesk Windows desktop build** ветки `worklog-tauri-bootstrap`, скачайте artifact `WorkDesk-Windows-Installer`, распакуйте ZIP и запустите EXE.
 
 Готовому установщику не нужны Node.js, Rust или инструменты разработки.
 
@@ -28,9 +28,11 @@ SQLite находится в Tauri app-data directory, определяемом 
 
 ## Автообновления
 
-Клиентская проверка updater и release pipeline подготовлены, но доставка пока ждёт signing key. После настройки ключей подписанные обновления публикуются автоматически при создании нового SemVer-тега. Подробная инструкция: [docs/UPDATER.md](docs/UPDATER.md).
+Клиент Tauri Updater и release workflow подготовлены. Ключи подписи созданы и добавлены владельцем в GitHub Repository Variables/Secrets. Первый подписанный релиз WorkDesk `0.1.1` ещё предстоит опубликовать.
 
-**Не удаляйте старую версию вручную** и сделайте резервную копию Help Desk localStorage и WorkLog SQLite перед первым обновлением. Сохранность данных после обновления ещё требует проверки.
+**Первый переход с установленной версии `0.1.0` на `0.1.1` нужно будет выполнить вручную:** в версии `0.1.0` в updater-конфигурации был placeholder публичного ключа, поэтому она не сможет проверить подпись нового пакета. В подписанную `0.1.1` будет встроен настоящий публичный ключ. После установки этой версии последующие подписанные релизы должны устанавливаться встроенным механизмом обновления.
+
+Перед первым обновлением сделайте резервную копию Help Desk localStorage и WorkLog SQLite. Не удаляйте старую версию вручную. Сохранность данных после обновления ещё требует фактической проверки. Подробности: [docs/UPDATER.md](docs/UPDATER.md).
 
 ## Сборка из исходников
 
@@ -42,4 +44,4 @@ npm run tauri dev
 npm run tauri build
 ```
 
-CI использует Windows runner, собирает NSIS installer и загружает ZIP artifact на 14 дней.
+CI использует стандартный Windows runner, собирает NSIS installer и загружает ZIP artifact на 14 дней.

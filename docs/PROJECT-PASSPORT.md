@@ -1,12 +1,12 @@
 # Паспорт проекта WorkDesk
 
-Главный документ продуктовых договорённостей. Актуально на 14.12.2026.
+Главный документ продуктовых договорённостей. Актуально на 17.12.2026.
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - `main` и резервные ветки не менять без прямого разрешения.
 - Проверенный HEAD до документационного коммита: `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`.
-- Версия приложения: `0.1.0`; платформа Windows desktop, Tauri 2.
+- Подготавливаемая версия приложения: `0.1.1`; платформа Windows desktop, Tauri 2.
 
 ## Назначение
 
@@ -47,7 +47,7 @@ HTML/CSS/JavaScript ES modules, Vite, Tauri 2, Rust, SQLite, GitHub Actions.
 - Desktop productName: `WorkDesk`.
 - Внутренние порталы: `Help Desk`, `WorkLog`.
 - Tauri identifier: `ru.oswalldt.helpdesk-worklog`.
-- Версия: `0.1.0`.
+- Версия в текущей конфигурации: `0.1.1` (первый подписанный релиз ещё ожидает публикации).
 
 Не менять identifier без анализа последствий для app-data. Смена productName не доказывает сохранность старой установки — это проверяется отдельно.
 
@@ -75,4 +75,4 @@ HTML/CSS/JavaScript ES modules, Vite, Tauri 2, Rust, SQLite, GitHub Actions.
 
 ## Передача проекта
 
-Перед новым этапом прочитать [AI-HANDOFF.md](AI-HANDOFF.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT-STATUS.md](DEVELOPMENT-STATUS.md), [ROADMAP.md](ROADMAP.md) и [UPDATER.md](UPDATER.md). Все SHA и CI статусы перепроверять по GitHub.
+Перед новым этапом прочитать [AI-HANDOFF.md](AI-HANDOFF.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT-STATUS.md](DEVELOPMENT-STATUS.md), [ROADMAP.md](ROADMAP.md) и [UPDATER.md](UPDATER.md). Все SHA и CI статусы перепроверять по GitHub. Ключи подписи созданы владельцем и Repository Variable/Secrets добавлены; значения ключей никогда не запрашивать и не публиковать. Первый релиз `v0.1.1` должен быть установлен вручную, так как установленная `0.1.0` содержит placeholder public key.

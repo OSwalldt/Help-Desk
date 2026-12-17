@@ -8,7 +8,7 @@
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без разрешения.
 - Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- HEAD после подготовки updater pipeline: `5568d6a8e55448638eb2a185ff903690148fd6c1` (если последующие commits отсутствуют; перед работой перепроверить).
+- Базовый HEAD перед подготовкой первого подписанного релиза: `b924a2458e562dbc3fdcdfe563838171183f3bbd`; после version-bump commit получи новый SHA из GitHub.
 - Перед каждой задачей получить актуальный HEAD, последние commits и CI.
 
 ## Читать перед работой
@@ -40,20 +40,27 @@ WorkLog: одна активная деятельность, напоминан�
 
 ## Сборка и updater
 
-Предыдущий подтверждённый Windows NSIS build: Actions run #30, commit `bb89688f0a52742bf1ce1881b0f30bbc6bbf1598`, success. Это CI build, не runtime-test.
+Предыдущий подтверждённый Windows CI run: #33, commit `b924a2458e562dbc3fdcdfe563838171183f3bbd`, success:
+https://github.com/OSwalldt/Help-Desk/actions/runs/49269998135
 
 Updater client skeleton подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка, согласие до установки.
 
-В commit `5568d6a8e55448638eb2a185ff903690148fd6c1` подготовлен release pipeline:
+Release pipeline:
 - `.github/workflows/release.yml` запускается только при push tag `v*`.
 - `tauri-apps/tauri-action@v1` собирает/подписывает NSIS updater, публикует GitHub Release и updater manifest.
 - `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer между tag, `tauri.conf.json`, `package.json`, `Cargo.toml`, затем генерирует временный `src-tauri/tauri.release.conf.json` с updater artifacts, public key и `requireSignedVersion=true`.
 - Обычный desktop-check не требует signing key и не создаёт updater artifacts.
-- Никакой private key не должен попадать в public repository, logs или Actions artifacts.
+- Public repository использует стандартный `windows-latest` runner; стандартные hosted runners в публичных репозиториях GitHub указывает как бесплатные. Не переключаться на Larger Runners.
 
-**Реальная доставка пока не активирована:** владелец должен создать ключ в Codespaces и добавить GitHub Actions Variable `TAURI_UPDATER_PUBLIC_KEY` и Secret `TAURI_SIGNING_PRIVATE_KEY`. Инструкция в `docs/UPDATER.md`. Парольный Secret опционален. Не запускать release tag до настройки ключей. Не выпускать текущую версию `v0.1.0` как обновление для установленной `0.1.0`; сначала синхронно поднять версии в трёх файлах.
+**Ключи готовы со стороны владельца:**
+- Ключевая пара создана локально через Minisign 2.0.1 в Ed25519-режиме.
+- Владелец подтвердил добавление Repository Variable `TAURI_UPDATER_PUBLIC_KEY` и Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+- Не запрашивать содержимое ключей или пароль и не пытаться получать их через чат. Их значения нельзя прочитать через используемый GitHub API.
+- Приватный ключ и пароль должны иметь резервную копию на стороне владельца.
 
-Приватный ключ хранить в надёжной резервной копии. Потеря ключа означает, что клиенты, доверяющие текущему public key, не смогут получить обновления с новым ключом без отдельной процедуры смены доверия.
+Первая целевая версия — `0.1.1`. Установленная `0.1.0` была собрана с placeholder public key, поэтому переход на первую подписанную `0.1.1` потребует ручной установки нового EXE. В `0.1.1` будет встроен реальный public key из GitHub Variable; после установки этой версии следующие подписанные обновления смогут проходить через встроенный Updater.
+
+Не публиковать private key, пароль, токены и пользовательские данные. Не создавать следующий tag, пока предыдущий Actions run не завершился.
 
 ## Обязательные правила GitHub
 
@@ -62,6 +69,7 @@ Updater client skeleton подключён: проверка через 3 сек
 - Для многфайловых изменений Git Data API: blobs → один tree → один commit → одно обновление branch ref.
 - Не делать одиночные file-update операции по очереди: каждый такой commit может инициировать Actions.
 - Перед обновлением ref сверить HEAD и использовать expected SHA; force не применять.
+- Перед следующим push проверить Actions и дождаться завершения предыдущих запусков.
 - Не force push, не переписывать историю, не удалять и не массово отменять Actions без разрешения.
 - Не запускать лишние сборки.
 - Код и документацию коммитить вместе.
@@ -69,12 +77,13 @@ Updater client skeleton подключён: проверка через 3 сек
 
 ## Следующие шаги
 
-1. Владелец создаёт ключевую пару через Codespaces по docs/UPDATER.md, добавляет Variable и Secret, сохраняет private key в резервную копию.
-2. Перед первым релизом обновить версию синхронно в `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json`.
-3. Создать tag, совпадающий с новой версией; проверить release workflow и наличие подписанных assets/manifest.
-4. Проверить автообновление на Windows и сохранность Help Desk localStorage / WorkLog SQLite.
-5. Не просить пользователя повторно тестировать desktop app как первый шаг: пользователь уже проверял WorkDesk ранее.
+1. Дождаться завершения единственной CI-сборки после version-bump commit.
+2. Если CI успешен, создать тег `v0.1.1` на этом commit; дождаться единственного release workflow.
+3. Проверить в Release наличие NSIS installer, updater archive, signature и `latest.json`.
+4. До установки сделать резервную копию пользовательских данных; вручную установить подписанную `0.1.1` поверх текущей `0.1.0`.
+5. После проверки версии `0.1.1` выпустить следующую тестовую версию и проверить автоматическое обновление.
+6. Проверить сохранность Help Desk localStorage и WorkLog SQLite.
 
 ## Стартовый запрос
 
-«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions. Обновляй документацию вместе с кодом».
+«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions и не создавай новый запуск, пока предыдущий не завершился. Обновляй документацию вместе с кодом».

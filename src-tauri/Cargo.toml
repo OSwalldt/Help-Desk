@@ -1,6 +1,6 @@
 [package]
 name = "help-desk-worklog"
-version = "0.1.0"
+version = "0.1.1"
 description = "WorkDesk — Help Desk and WorkLog desktop application"
 authors = ["OSwalldt"]
 edition = "2021"
