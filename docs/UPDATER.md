@@ -1,25 +1,34 @@
 # Встроенное обновление WorkDesk
 
-## Текущая схема публикации
+## Текущий опубликованный релиз
+
+- Версия: `0.1.6`.
+- GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6.
+- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
+- GitHub Actions run №42: https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331 — **success**.
+- Подтверждены assets `WorkDesk_0.1.6_x64-setup.exe`, `WorkDesk_0.1.6_x64-setup.exe.sig` и `latest.json`.
+- Отдельного ZIP updater-пакета в текущей конфигурации нет.
+
+## Схема публикации
 
 Единый workflow: `.github/workflows/desktop-check.yml`.
 
-- Обычный push в `worklog-tauri-bootstrap` запускает проверочную Windows-сборку и загружает NSIS EXE как Actions artifact.
-- Commit, сообщение которого содержит маркер `[release]`, запускает подписанную сборку и публикацию GitHub Release вместо обычного artifact build.
+- Обычный push в `worklog-tauri-bootstrap` запускает проверочную Windows-сборку NSIS и загружает Actions artifact `WorkDesk-Windows-Installer` на 14 дней.
+- Commit, сообщение которого содержит маркер `[release]`, запускает подписанную сборку и публикацию GitHub Release вместо обычной artifact build.
 - Для релизного commit workflow сам создаёт тег `v<version>`, GitHub Release, Windows NSIS installer, его подпись и `latest.json` через `tauri-apps/tauri-action@v1`.
-- Отдельный tag-triggered workflow удалён, чтобы публикация управлялась одним последовательным запуском.
-- Workflow использует стандартный `windows-latest` runner и `GITHUB_TOKEN` с `contents: write`; дополнительный PAT не требуется.
+- Отдельного tag-triggered workflow нет: публикация управляется одним последовательным запуском.
+- Workflow использует `windows-latest` и `GITHUB_TOKEN` с `contents: write`; дополнительный PAT не нужен.
 
 ## Подготовка релизной сборки
 
 `scripts/prepare-updater-config.mjs`:
 - проверяет наличие `TAURI_UPDATER_PUBLIC_KEY`;
-- сверяет версии в `src-tauri/tauri.conf.json`, `package.json`, `src-tauri/Cargo.toml`;
+- сверяет версии в `src-tauri/tauri.conf.json`, `package.json` и `src-tauri/Cargo.toml`;
 - проверяет SemVer;
 - создаёт временный `src-tauri/tauri.release.conf.json` с `createUpdaterArtifacts=true`, публичным ключом и `requireSignedVersion=true`;
 - передаёт версию в следующий шаг workflow.
 
-Обычная сборка не читает приватные ключи и не включает updater artifacts.
+В отслеживаемом `src-tauri/tauri.conf.json` намеренно остаётся placeholder публичного ключа, а `createUpdaterArtifacts=false`. Скрипт формирует release overlay на CI перед подписанной сборкой. Обычная проверочная сборка не публикуется как подписанный релиз.
 
 ## Настроенные ключи
 
@@ -29,7 +38,28 @@
 - Repository Secret: `TAURI_SIGNING_PRIVATE_KEY`.
 - Repository Secret: `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-Ключевая пара создана локально через Minisign 2.0.1. Значения секретов не запрашивать и не публиковать. Приватный ключ и пароль необходимо хранить в отдельной резервной копии. Корректность пары подтверждается только успешной подписанной сборкой.
+Ключевая пара создана локально через Minisign 2.0.1. Значения секретов не запрашивать и не публиковать. Приватный ключ и пароль необходимо хранить в отдельной резервной копии.
+
+## Клиентская проверка
+
+Клиент находится в `js/updater.js`.
+
+- Проверка выполняется через 3 секунды после запуска.
+- Далее проверка повторяется каждые 60 секунд.
+- Есть ручная проверка кнопкой «Проверить обновления».
+- Перед загрузкой и установкой показывается запрос подтверждения.
+- После `downloadAndInstall()` приложение перезапускается.
+- Отклонённая пользователем версия сохраняется как отклонённая; автоматический повторный prompt для той же версии не показывается до ручной проверки.
+
+Endpoint updater: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
+
+Пользователь ранее подтвердил успешное получение и установку обновления через встроенный механизм. Это не является подтверждением установки WorkDesk 0.1.6 на текущем компьютере или сохранности данных после всех переходов.
+
+## Первый переход с версии 0.1.0
+
+WorkDesk `0.1.0` был собран с placeholder public key `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY`; он не может проверить подпись нового пакета. Переход на первую подписанную версию `0.1.1` требуется выполнить вручную, запустив подписанный EXE поверх текущего приложения. Не удалять приложение перед установкой.
+
+После установки подписанной версии последующие релизы предназначены для встроенного обновления. Перед обновлением сделайте резервную копию Help Desk WebView localStorage и WorkLog SQLite из Tauri app-data directory. Сохранность данных после каждого обновления отдельно проверять; успешная сборка или публикация не доказывает сохранность данных.
 
 ## Как выпустить новую версию
 
@@ -38,23 +68,16 @@
 3. Убедиться, что предыдущие GitHub Actions завершились.
 4. Создать один commit с маркером `[release]` в сообщении и отправить его в `worklog-tauri-bootstrap`.
 5. Дождаться одного workflow run. Он соберёт, подпишет и опубликует релиз с тегом, соответствующим версии приложения.
-6. Проверить Actions, Release assets и содержимое `latest.json`.
+6. Проверить Actions, Release assets, тег и latest release. Наличие `latest.json` как asset подтверждать отдельно; содержимое манифеста читать отдельно при необходимости.
 
 Если commit не содержит `[release]`, публикуется только проверочный installer artifact.
 
-## Первый переход на подписанную версию
-
-Подписанные GitHub Releases `v0.1.1`, `v0.1.2`, `v0.1.3`, `v0.1.4` и `v0.1.5` опубликованы. Релиз `v0.1.5` подтверждён GitHub Release assets и успешным workflow #41; пользовательскую установку именно этой версии отдельно не подтверждали. WorkDesk 0.1.0 был собран с placeholder public key `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY`; он не сможет проверить подписанные обновления. Поэтому переход с 0.1.0 на версию с реальным public key требует ручной установки подписанного EXE поверх текущего приложения. Не удалять приложение перед установкой. Пользователь подтвердил успешное получение и установку обновления через встроенный Updater.
-
-До ручной установки сделать резервную копию Help Desk WebView localStorage и WorkLog SQLite. После установки проверить оба портала и сохранность данных. Только затем проверять последующее автообновление.
-
-Endpoint updater: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
-
 ## Проверки и ограничения
 
-- Успешная CI-сборка не подтверждает реальную установку или runtime auto-update.
-- Проверенные assets релизов v0.1.2, v0.1.3, v0.1.4 и v0.1.5: Windows installer `.exe`, подпись `.exe.sig` и `latest.json`. Для следующего релиза ожидаются те же типы assets. Не считать наличие отдельного updater ZIP обязательным для этой настроенной публикации.
-- Проверять обновление с предыдущей подписанной версии, отказ пользователя от установки и сохранность данных.
+- Успешная CI-сборка подтверждает сборку/публикацию, но не реальную установку, runtime auto-update или сохранность пользовательских данных.
+- Для v0.1.6 проверены Windows installer `.exe`, подпись `.exe.sig` и `latest.json`.
+- Отдельный ZIP updater-архив не является ожидаемым asset в текущей конфигурации `updaterJsonPreferNsis: true`.
+- Проверять обновление с предыдущей подписанной версии, отказ пользователя от установки, сохранность данных и обработку неверной подписи.
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
 - Help Desk localStorage и WorkLog SQLite остаются отдельными хранилищами.
 

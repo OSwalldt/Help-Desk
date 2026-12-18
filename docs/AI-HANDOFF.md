@@ -1,25 +1,30 @@
-# Передача проекта WorkDesk другой ИИ
+# Передача проекта WorkDesk
 
-Обязательная точка входа для нового чата. Документация помогает сориентироваться, но перед действиями актуальный GitHub HEAD и код — источник истины.
+Обязательная точка входа для нового чата. Перед работой проверять актуальный GitHub HEAD, исходники и Actions: документация может отставать от кода.
 
-## Репозиторий и правила
+## Репозиторий и текущий релиз
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`.
-- Не менять `main` и резервные ветки без разрешения.
-- Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- Последний опубликованный релизный commit: `1406c567723c17f3d2ca5de07932de72fc8e5ef6` (WorkDesk 0.1.5). Перед началом работы получить актуальный HEAD рабочей ветки.
-- Перед каждой задачей получить актуальный HEAD, последние commits и CI.
+- Не менять `main` и резервные ветки без прямого разрешения.
+- Последний опубликованный релиз: WorkDesk `0.1.6`.
+- Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6.
+- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
+- Release workflow run №42 — success: https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331.
+- Подтверждены assets: `latest.json`, `WorkDesk_0.1.6_x64-setup.exe`, `WorkDesk_0.1.6_x64-setup.exe.sig`.
+- Пользователь подтвердил успешное обновление через встроенный механизм на одном из предыдущих переходов; установку 0.1.6 на пользовательском компьютере пока отдельно не подтверждал.
+
+Перед началом каждой задачи получить актуальный HEAD рабочей ветки, список последних Actions и содержимое файлов, которые будут меняться.
 
 ## Читать перед работой
 
-1. README.md
-2. docs/PROJECT-PASSPORT.md
-3. docs/ARCHITECTURE.md
-4. docs/DEVELOPMENT-STATUS.md
-5. docs/ROADMAP.md
-6. docs/UPDATER.md
-7. README-WINDOWS.md
+1. `README.md`
+2. `README-WINDOWS.md`
+3. `docs/PROJECT-PASSPORT.md`
+4. `docs/ARCHITECTURE.md`
+5. `docs/DEVELOPMENT-STATUS.md`
+6. `docs/ROADMAP.md`
+7. `docs/UPDATER.md`
 
 ## Название и цель
 
@@ -27,74 +32,66 @@ Desktop-приложение — **WorkDesk**. Внутренние самост
 
 Одно Windows desktop-приложение Tauri 2 с сохранением перехода Help Desk ↔ WorkLog. Не объединять порталы в один экран и не переписывать стабильный Help Desk без необходимости.
 
-WorkLog: одна активная деятельность, напоминание каждые 15 минут, пропуски не заполнять фиктивно. Не добавлять дублирующий таймер задач: пользователь уже фиксирует время задач в Help Desk.
+### WorkLog
 
-Общая верхняя панель обеих страниц должна быть однострочной и иметь прежнюю высоту около 76px с учётом отступов. Не использовать вертикальную компоновку и отдельный ряд бренда: кнопка проверки обновлений, название портала, ссылка HD/WL и переключатель темы должны находиться на одной горизонтали. Проверка обновлений закреплена у левого края; HD/WL и тема — у правого края; название портала выровнено по началу основной панели. На странице Help Desk ссылка отображается как `WL`, на WorkLog — как `HD`. Название переключателя — «Тёмная тема» в светлом режиме и «Светлая тема» в тёмном.
+- Одна активная деятельность; запуск следующей закрывает предыдущую.
+- Категории: эффективная работа, внутренняя рабочая деятельность, ожидание, простой.
+- Напоминание появляется после 15 минут без подтверждения.
+- Пропущенные интервалы не заполнять фиктивно.
+- Не добавлять второй таймер задач: время задач уже фиксируется в Help Desk.
+- Browser preview и desktop SQLite — разные хранилища.
 
-Ширина основных панелей синхронизирована общим CSS-токеном `--workspace-panel-max-width: 1144px`: Help Desk `form-section` и WorkLog `worklog-panel` ограничиваются непосредственно, внешний `worklog-content` остаётся шириной доступной рабочей области и не накладывает отдельное ограничение. Не задавать разные max-width для этих панелей.
+### Верхняя панель и ширина
 
-## Хранилища
+Обе страницы должны сохранять однострочную шапку высотой около 76px. Не использовать вертикальную компоновку и отдельный ряд бренда: кнопка проверки обновлений, название портала, ссылка HD/WL и переключатель темы находятся на одной горизонтали. Проверка обновлений — слева, HD/WL и тема — справа; название портала выровнено по началу основной панели. Двухстрочная шапка считается регрессией.
 
-- Help Desk: WebView localStorage.
+Основные панели Help Desk «Новая заявка» и WorkLog «Текущая деятельность» используют общий CSS-токен `--workspace-panel-max-width: 1144px`.
+
+## Данные
+
+- Help Desk: WebView localStorage, ключи `call_requests_v2` и `help_desk_ticket_counters_v1`.
 - WorkLog desktop: SQLite `worklog.sqlite`, путь через Tauri `app.path().app_data_dir()`.
 - WorkLog browser preview: отдельный localStorage `helpdesk_worklog_entries_v1`.
 - Хранилища не объединены и не синхронизируются.
-- Миграция старых заявок не требуется.
 - Не удалять данные, не пересоздавать БД, не менять identifier.
+- Сохранность данных при обновлении проверять отдельно.
 
-## Сборка и updater
+## Технологии и архитектура
 
-Последний подтверждённый релизный run: #41, commit `1406c567723c17f3d2ca5de07932de72fc8e5ef6`, success:
-https://github.com/OSwalldt/Help-Desk/actions/runs/50266564960
+HTML/CSS/JavaScript ES modules + Vite multipage, Tauri 2 + Rust, SQLite через `rusqlite`, NSIS installer. Основной backend: `src-tauri/src/main.rs`. Updater client: `js/updater.js`. Release overlay script: `scripts/prepare-updater-config.mjs`.
 
-Предыдущий релизный run: #40, commit `efe0e5e0e3d38b617d931de6d6ce3accd0e0f0c3`, success:
-https://github.com/OSwalldt/Help-Desk/actions/runs/50259485107
+## Updater и релизы
 
-Пользователь подтвердил, что встроенное обновление успешно обнаружилось и установилось.
+Updater проверяет обновления через 3 секунды после запуска, далее каждые 60 секунд и вручную; перед установкой запрашивает согласие, после установки перезапускает приложение.
 
-Updater client подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка и согласие до установки.
+Tracked `src-tauri/tauri.conf.json` сохраняет placeholder public key и `createUpdaterArtifacts=false`. Подписанная CI-сборка формирует временную конфигурацию из GitHub Variable `TAURI_UPDATER_PUBLIC_KEY` и Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Не передавать приватный ключ или пароль в чат/репозиторий.
 
-Единый release workflow — `.github/workflows/desktop-check.yml`:
-- Обычный push в `worklog-tauri-bootstrap` создаёт Windows installer artifact.
-- Commit message с маркером `[release]` переключает тот же workflow на подписанную сборку и публикацию.
-- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer в `tauri.conf.json`, `package.json`, `Cargo.toml`, создаёт временный release overlay и передаёт версию в следующий шаг.
-- `tauri-apps/tauri-action@v1` автоматически создаёт тег версии, GitHub Release, Windows installer, подпись и `latest.json`.
-- Workflow использует `GITHUB_TOKEN` с permission `contents: write`; дополнительный PAT не нужен.
-- Стандартный `windows-latest` runner; не использовать Larger Runners.
-- Отдельного tag-triggered `release.yml` больше нет.
+Единый workflow: `.github/workflows/desktop-check.yml`. Обычный push создаёт проверочный NSIS installer artifact. Commit message с маркером `[release]` переключает workflow на подписанную сборку и публикацию; `tauri-apps/tauri-action@v1` создаёт тег, GitHub Release, EXE, подпись и `latest.json`. Отдельный ZIP updater asset не ожидается.
 
-**Ключи готовы со стороны владельца:**
-- Ключевая пара создана локально через Minisign 2.0.1 в Ed25519-режиме.
-- Владелец подтвердил добавление Repository Variable `TAURI_UPDATER_PUBLIC_KEY` и Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-- Не запрашивать содержимое ключей или пароль и не пытаться получать их через чат.
-- Приватный ключ и пароль должны иметь резервную копию на стороне владельца.
-
-Подписанные релизы `v0.1.1`, `v0.1.2`, `v0.1.3`, `v0.1.4` и `v0.1.5` опубликованы. WorkDesk `0.1.0` был собран с placeholder public key, поэтому переход с неё на версию с реальным ключом требует ручной установки подписанного EXE. Пользователь подтвердил успешное получение и установку обновления через встроенный механизм на предыдущем переходе.
-
-Не публиковать private key, пароль, токены и пользовательские данные. Не создавать следующий tag, пока предыдущий Actions run не завершился.
+Первый переход с WorkDesk 0.1.0, содержащего placeholder key, на подписанную версию 0.1.1 нужно было выполнить вручную. Пользователь ранее подтвердил успешное получение и установку одного обновления через встроенный механизм.
 
 ## Обязательные правила GitHub
 
-- Все разработки — только в `worklog-tauri-bootstrap`.
+- Все новые разработки — только в `worklog-tauri-bootstrap`.
 - Один логически завершённый набор файлов — один commit и один push.
-- Для многфайловых изменений Git Data API: blobs → один tree → один commit → одно обновление branch ref.
-- Не делать одиночные file-update операции по очереди: каждый такой commit может инициировать Actions.
-- Перед обновлением ref сверить HEAD и использовать expected SHA; force не применять.
-- Перед следующим push проверить Actions и дождаться завершения предыдущих запусков.
+- Для multi-file использовать Git Data API: blobs → один tree → один commit → одно обновление branch ref.
+- Не делать последовательные update_file для отдельных файлов — это создаёт лишние commits и Actions.
+- Перед push проверить, что предыдущие Actions завершены; не отправлять новый push при queued/in-progress.
+- Перед обновлением ref сверить актуальный HEAD и использовать expected SHA; force не применять.
 - Не force push, не переписывать историю, не удалять и не массово отменять Actions без разрешения.
-- Не запускать лишние сборки.
-- Код и документацию коммитить вместе.
-- В финале указывать commit и фактический CI status; compile не выдавать за runtime test.
+- Не менять `main` и backup branches без разрешения.
+- Не запускать повторные сборки без необходимости.
+- Код и связанную документацию коммитить вместе.
+- Не публиковать private keys, пароли, токены и пользовательские данные.
+- Успешная CI-сборка не равна runtime-проверке.
 
 ## Следующие шаги
 
-1. Перед изменениями проверить актуальный HEAD и состояние GitHub Actions.
-2. Не менять `main` и резервные ветки; не переписывать историю и не применять force push.
-3. Связанные изменения отправлять одним commit и одним push; дождаться предыдущих Actions перед следующим push.
-4. При публикации релиза проверять автоматический тег, GitHub Release, EXE, EXE signature и `latest.json`.
-5. Сохранять пользовательские данные Help Desk localStorage и WorkLog SQLite.
+1. Подтвердить установку WorkDesk 0.1.6 и проверить однострочную шапку на Windows.
+2. Проверить сохранность Help Desk localStorage и WorkLog SQLite после обновления.
+3. Проверить иконку, меню Пуск и поведение окна напоминания на Windows.
+4. Вести задачи из `docs/ROADMAP.md`; обновлять документацию вместе с кодом.
 
 ## Стартовый запрос
 
-«Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions и не создавай новый запуск, пока предыдущий не завершился. Обновляй документацию вместе с кодом».
-
+«Продолжаем WorkDesk. Прочитай README.md, README-WINDOWS.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md и docs/UPDATER.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и их данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай новый push, пока предыдущие Actions не завершились. Обновляй документацию вместе с кодом и не выдавай compile за runtime test»».

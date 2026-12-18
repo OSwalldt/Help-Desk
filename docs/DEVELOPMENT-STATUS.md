@@ -1,45 +1,58 @@
 # Текущее состояние WorkDesk
 
-Дата: 18.12.2026. Рабочая ветка: `worklog-tauri-bootstrap`.
+Дата проверки: 18.12.2026. Рабочая ветка: `worklog-tauri-bootstrap`.
 
 ## Последняя опубликованная версия
 
-- WorkDesk `0.1.5`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.5.
-- Release commit: `1406c567723c17f3d2ca5de07932de72fc8e5ef6`.
-- Release workflow run #41: https://github.com/OSwalldt/Help-Desk/actions/runs/50266564960 — **success**.
-- Подтверждены assets `latest.json`, `WorkDesk_0.1.5_x64-setup.exe` и `WorkDesk_0.1.5_x64-setup.exe.sig`.
+- WorkDesk `0.1.6`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6.
+- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
+- Release workflow run №42: https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331 — **success**.
+- Тег `v0.1.6` указывает на release commit.
+- Проверены assets: `latest.json`, `WorkDesk_0.1.6_x64-setup.exe`, `WorkDesk_0.1.6_x64-setup.exe.sig`.
+- Встроенное обновление пользователь ранее подтвердил на одном из предыдущих переходов; установку версии 0.1.6 на пользовательском компьютере отдельно пока не подтверждали.
 
-## Возврат шапки к прежней высоте для 0.1.6
+## Интерфейс
 
-- Причина увеличения высоты: `.app-header-inner` был переведён на `flex-direction: column`. В результате верхняя строка с кнопками (38 px), вертикальный промежуток (10 px) и отдельная строка бренда с логотипом (42 px) располагались друг под другом. Вместе с вертикальными отступами шапка занимала около 116 px вместо прежних 76 px.
-- Исправление: обе группы — панель управления и название портала — занимают одну и ту же строку Grid. Внутренний контейнер имеет `min-height: 48px`, а `.app-header` — `min-height: 76px` и вертикальные отступы по 14 px. Никакой второй строки и дополнительного вертикального gap нет.
-- Кнопка проверки обновлений остаётся у левого края; переключатель HD/WL и тема — у правого. Название Help Desk/WorkLog размещается на той же горизонтали, у начала основной панели.
-- Общая ширина основных панелей не меняется: `--workspace-panel-max-width: 1144px`.
-- Версии в `tauri.conf.json`, `package.json` и `Cargo.toml` повышены до `0.1.6`. После успешной сборки и публикации потребуется визуальная проверка пользователем в Windows-клиенте.
+- Help Desk и WorkLog остаются двумя самостоятельными порталами с переключением.
+- Основные панели `Новая заявка` и `Текущая деятельность` используют общий CSS-токен `--workspace-panel-max-width: 1144px`.
+- Шапка в коде версии 0.1.6 возвращена к однострочной компоновке: внутренний ряд 48 px, `.app-header` min-height 76 px, вертикальные отступы по 14 px.
+- В одной строке размещаются кнопка проверки обновлений слева, бренд портала по линии основной панели и группа HD/WL + переключатель темы справа.
+- Двухстрочная компоновка считается регрессией. Визуальный результат версии 0.1.6 на Windows-клиенте ещё ожидает подтверждения пользователя.
 
 ## Архитектура и данные
 
 - Tauri 2 Windows desktop WorkDesk.
-- Два самостоятельных портала Help Desk и WorkLog с переключением.
-- WorkLog Rust backend + SQLite: начало, переключение, завершение деятельности, сегодняшняя хронология.
-- Ограничение одной активной записи и напоминание WorkLog через 15 минут без подтверждения.
-- Help Desk WebView localStorage; WorkLog desktop SQLite; хранилища не объединены.
-- Клиентский Tauri Updater с автоматической и ручной проверкой; пользователь подтвердил успешное обновление через механизм приложения.
+- Frontend: HTML/CSS/JavaScript ES modules, multipage Vite.
+- WorkLog backend: Rust + SQLite, одна активная запись, хронология за текущий день.
+- Планировщик проверяет напоминание каждые 10 секунд; окно появляется после 15 минут без подтверждения.
+- Help Desk использует WebView `localStorage`; ключ заявок `call_requests_v2`, ключ счётчиков `help_desk_ticket_counters_v1`.
+- WorkLog desktop использует SQLite `worklog.sqlite` в Tauri app-data directory.
+- WorkLog browser preview использует отдельный `localStorage`, ключ `helpdesk_worklog_entries_v1`.
+- Хранилища не объединены и не синхронизируются.
 
 ## Автоматизация релизов
 
 - Единый workflow: `.github/workflows/desktop-check.yml`.
-- Обычные push создают проверочную Windows-сборку.
+- Обычные push создают проверочную Windows NSIS-сборку и загружают Actions artifact на 14 дней.
 - Commit с маркером `[release]` запускает подписанную сборку через `tauri-apps/tauri-action@v1`.
-- Workflow использует `GITHUB_TOKEN` с permission `contents: write`; дополнительный PAT не нужен.
-- Скрипт `scripts/prepare-updater-config.mjs` сверяет версии и формирует временную конфигурацию с public key и `requireSignedVersion=true`.
-- Repository Variable и Secrets updater настроены владельцем.
+- Скрипт `scripts/prepare-updater-config.mjs` сверяет версии и формирует временную конфигурацию с публичным ключом и `requireSignedVersion=true`.
+- Repository Variable `TAURI_UPDATER_PUBLIC_KEY` и Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` настроены владельцем.
+- В релизе v0.1.6 подтверждены EXE, подпись и `latest.json`; отдельного ZIP updater-архива нет.
 
-## Ограничения
+## Известные ограничения и незавершённые проверки
+
+- Не подтверждена полная сохранность обоих хранилищ после установки поверх всех старых вариантов приложения.
+- Не подтверждено отображение ICO-иконки в установленной сборке.
+- Не подтверждено наличие ярлыка на рабочем столе; отдельной настройки desktop shortcut в текущей конфигурации нет.
+- Не проверено отклонение установщика с неверной подписью.
+- Пользовательская установка и визуальная проверка WorkDesk 0.1.6 ещё не подтверждены.
+- Обычная CI-сборка не является подписанным GitHub Release и не должна выдаваться за релиз.
+
+## Правила
 
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
 - Не удалять пользовательские хранилища и не объединять их без отдельной задачи.
 - Не менять `main` и backup branches без разрешения.
 - Не force push и не переписывать историю.
 - Один логически завершённый набор изменений — один commit и один push.
-- Успешная компиляция не заменяет проверку расположения элементов на реальном Windows-клиенте.
+- Успешная компиляция не заменяет проверку runtime на Windows.
