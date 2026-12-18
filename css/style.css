@@ -1383,3 +1383,134 @@ button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+
+
+/* Единая компоновка верхней панели для Help Desk и WorkLog */
+.app-header {
+  display: block;
+}
+
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  max-width: 1144px;
+  min-height: 48px;
+  margin: 0 auto;
+}
+
+.worklog-page .app-header-inner {
+  max-width: 1184px;
+}
+
+.app-brand {
+  flex: 0 0 auto;
+  max-width: none;
+  margin: 0;
+}
+
+.app-header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.module-nav {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.module-nav-link {
+  min-height: 38px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.update-check-button {
+  flex: 0 0 auto;
+}
+
+.theme-toggle {
+  flex: 0 0 auto;
+  min-height: 38px;
+}
+
+@media (max-width: 860px) {
+  .app-header-inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .app-header-controls {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-header {
+    padding: 13px 16px;
+  }
+
+  .app-header-inner {
+    gap: 12px;
+  }
+
+  .app-content {
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 12px 10px;
+  }
+
+  .app-header-inner {
+    gap: 10px;
+  }
+
+  .app-header-controls {
+    gap: 7px;
+  }
+
+  .module-nav {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .module-nav-link {
+    flex: 1 1 0;
+    justify-content: center;
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .update-check-button {
+    flex: 1 1 auto;
+  }
+
+  .theme-toggle {
+    flex: 0 0 auto;
+    gap: 7px;
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .theme-toggle-label {
+    font-size: 12px;
+  }
+}

@@ -306,7 +306,8 @@ if (themeToggle) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     localStorage.setItem('helpdesk-theme', dark ? 'dark' : 'light');
     themeToggle.setAttribute('aria-pressed', String(dark));
-    themeToggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    themeToggle.setAttribute('aria-label', dark ? 'Выключить тёмную тему' : 'Включить тёмную тему');
+    themeToggle.querySelector('.theme-toggle-label').textContent = dark ? 'Светлая тема' : 'Тёмная тема';
   };
   applyTheme(document.documentElement.dataset.theme === 'dark');
   themeToggle.addEventListener('click', () => {

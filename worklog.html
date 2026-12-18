@@ -15,26 +15,30 @@
   <link rel="stylesheet" href="css/worklog.css">
   <title>WorkLog — учёт деятельности</title>
 </head>
-<body>
+<body class="worklog-page">
   <div class="app">
     <header class="app-header">
-      <div class="app-brand">
-        <div class="app-logo" aria-hidden="true">WL</div>
-        <div class="app-brand-text">
-          <h1>WORKLOG</h1>
-          <span>Учёт рабочего дня</span>
+      <div class="app-header-inner">
+        <div class="app-brand">
+          <div class="app-logo" aria-hidden="true">WL</div>
+          <div class="app-brand-text">
+            <h1>WORKLOG</h1>
+            <span>Учёт рабочего дня</span>
+          </div>
+        </div>
+        <div class="app-header-controls">
+          <nav class="module-nav" aria-label="Разделы приложения">
+            <a class="module-nav-link " href="index.html">Help Desk</a>
+            <a class="module-nav-link active" href="worklog.html" aria-current="page">WorkLog</a>
+          </nav>
+          <button type="button" class="module-nav-link update-check-button" id="checkUpdatesButton">Проверить обновления</button>
+          <button type="button" id="themeToggle" class="theme-toggle" aria-label="Включить тёмную тему" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+            <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42 1.42"></path></svg>
+            <span class="theme-toggle-label">Тёмная тема</span>
+          </button>
         </div>
       </div>
-      <nav class="module-nav" aria-label="Разделы приложения">
-        <a class="module-nav-link" href="index.html">Help Desk</a>
-        <a class="module-nav-link active" href="worklog.html" aria-current="page">WorkLog</a>
-        <button type="button" class="module-nav-link update-check-button" id="checkUpdatesButton">Проверить обновления</button>
-      </nav>
-      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Переключить тему" aria-pressed="false">
-        <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
-        <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>
-        <span class="theme-toggle-label">Тема</span>
-      </button>
     </header>
 
     <main class="app-content worklog-content">
