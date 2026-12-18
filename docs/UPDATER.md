@@ -6,7 +6,7 @@
 
 - Обычный push в `worklog-tauri-bootstrap` запускает проверочную Windows-сборку и загружает NSIS EXE как Actions artifact.
 - Commit, сообщение которого содержит маркер `[release]`, запускает подписанную сборку и публикацию GitHub Release вместо обычного artifact build.
-- Для релизного commit workflow сам создаёт тег `v<version>`, GitHub Release, подписанный NSIS updater archive и `latest.json` через `tauri-apps/tauri-action@v1`.
+- Для релизного commit workflow сам создаёт тег `v<version>`, GitHub Release, Windows NSIS installer, его подпись и `latest.json` через `tauri-apps/tauri-action@v1`.
 - Отдельный tag-triggered workflow удалён, чтобы публикация управлялась одним последовательным запуском.
 - Workflow использует стандартный `windows-latest` runner и `GITHUB_TOKEN` с `contents: write`; дополнительный PAT не требуется.
 
@@ -36,7 +36,7 @@
 1. Увеличить версию одинаково в `src-tauri/tauri.conf.json`, `package.json` и `src-tauri/Cargo.toml`.
 2. Обновить относящуюся к релизу документацию.
 3. Убедиться, что предыдущие GitHub Actions завершились.
-4. Создать один commit с маркером `[release]` в сообщении, например `[release] WorkDesk 0.1.2`, и отправить его в `worklog-tauri-bootstrap`.
+4. Создать один commit с маркером `[release]` в сообщении (например, `[release] WorkDesk 0.1.3`) и отправить его в `worklog-tauri-bootstrap`.
 5. Дождаться одного workflow run. Он соберёт, подпишет и опубликует релиз с тегом, соответствующим версии приложения.
 6. Проверить Actions, Release assets и содержимое `latest.json`.
 
@@ -44,7 +44,7 @@
 
 ## Первый переход на подписанную версию
 
-Подписанный GitHub Release `v0.1.1` уже опубликован. WorkDesk 0.1.0 был собран с placeholder public key `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY`; он не сможет проверить подписанные обновления. Поэтому переход с 0.1.0 на версию с реальным public key требует ручной установки подписанного EXE поверх текущего приложения. Не удалять приложение перед установкой. Следующий релиз `0.1.2` предназначен для проверки автоматического создания релиза через единый workflow.
+Подписанные GitHub Releases `v0.1.1` и `v0.1.2` опубликованы. WorkDesk 0.1.0 был собран с placeholder public key `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY`; он не сможет проверить подписанные обновления. Поэтому переход с 0.1.0 на версию с реальным public key требует ручной установки подписанного EXE поверх текущего приложения. Не удалять приложение перед установкой. Пользователь подтвердил успешное получение и установку обновления через встроенный Updater.
 
 До ручной установки сделать резервную копию Help Desk WebView localStorage и WorkLog SQLite. После установки проверить оба портала и сохранность данных. Только затем проверять последующее автообновление.
 
@@ -53,7 +53,7 @@ Endpoint updater: `https://github.com/OSwalldt/Help-Desk/releases/latest/downloa
 ## Проверки и ограничения
 
 - Успешная CI-сборка не подтверждает реальную установку или runtime auto-update.
-- В Release должны присутствовать Windows installer, подписанный updater archive и подписи, а также `latest.json`.
+- Проверенные assets релиза v0.1.2: Windows installer `.exe`, подпись `.exe.sig` и `latest.json`. Не считать наличие отдельного updater ZIP обязательным для этой настроенной публикации.
 - Проверять обновление с предыдущей подписанной версии, отказ пользователя от установки и сохранность данных.
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
 - Help Desk localStorage и WorkLog SQLite остаются отдельными хранилищами.

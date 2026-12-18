@@ -1385,7 +1385,7 @@ button:disabled {
 }
 
 
-/* Единая компоновка верхней панели для Help Desk и WorkLog */
+/* Единая компоновка верхней панели и выравнивание рабочих областей */
 .app-header {
   display: block;
 }
@@ -1401,8 +1401,12 @@ button:disabled {
   margin: 0 auto;
 }
 
-.worklog-page .app-header-inner {
-  max-width: 1184px;
+.app-header-leading {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 18px;
+  min-width: 0;
 }
 
 .app-brand {
@@ -1415,6 +1419,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex: 0 0 auto;
   flex-wrap: nowrap;
   gap: 8px;
   min-width: 0;
@@ -1424,9 +1429,11 @@ button:disabled {
 .module-nav {
   display: flex;
   align-items: center;
+  order: 0;
   flex: 0 0 auto;
   flex-wrap: nowrap;
   gap: 6px;
+  width: auto;
   margin: 0;
 }
 
@@ -1434,6 +1441,15 @@ button:disabled {
   min-height: 38px;
   padding: 8px 12px;
   white-space: nowrap;
+}
+
+.module-nav-shortcut {
+  justify-content: center;
+  min-width: 42px;
+  padding-right: 10px;
+  padding-left: 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 
 .update-check-button {
@@ -1452,9 +1468,13 @@ button:disabled {
     gap: 12px;
   }
 
+  .app-header-leading {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .app-header-controls {
-    justify-content: flex-start;
-    flex-wrap: wrap;
+    justify-content: flex-end;
     width: 100%;
     margin-left: 0;
   }
@@ -1483,24 +1503,32 @@ button:disabled {
     gap: 10px;
   }
 
+  .app-header-leading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .app-header-controls {
     gap: 7px;
   }
 
+  .update-check-button {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
   .module-nav {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
   }
 
   .module-nav-link {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     justify-content: center;
-    padding-right: 9px;
-    padding-left: 9px;
-  }
-
-  .update-check-button {
-    flex: 1 1 auto;
+    padding-right: 10px;
+    padding-left: 10px;
   }
 
   .theme-toggle {

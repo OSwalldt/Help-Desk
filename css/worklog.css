@@ -1,7 +1,8 @@
 .worklog-content {
   display: grid;
   gap: 22px;
-  max-width: 1240px;
+  width: 100%;
+  max-width: 1144px;
   margin: 0 auto;
 }
 .worklog-panel {
