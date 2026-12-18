@@ -44,7 +44,7 @@ body {
 
 .app-header {
   min-height: 76px;
-  padding: 14px 8px 12px;
+  padding: 14px 8px;
   background: var(--navy);
   color: var(--white);
 }
@@ -1386,39 +1386,50 @@ button:disabled {
 }
 
 
-/* Единая компоновка верхней панели и рабочих областей */
+/* Однострочная компоновка верхней панели — сохраняет высоту прежних релизов */
 .app-header { display: block; }
 .app-header-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--workspace-panel-max-width)) minmax(0, 1fr);
+  align-items: center;
   width: 100%;
   max-width: none;
-  min-height: 0;
+  min-height: 48px;
   margin: 0;
 }
 .app-header-toolbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12px;
+  position: relative;
+  z-index: 2;
   width: 100%;
   min-height: 38px;
 }
 .app-header-update { flex: 0 0 auto; margin: 0; }
 .app-header-brand-row {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: flex-start;
   width: 100%;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 .app-brand {
   display: flex;
   align-items: center;
-  flex: 0 1 var(--workspace-panel-max-width);
-  width: min(100%, var(--workspace-panel-max-width));
-  max-width: var(--workspace-panel-max-width);
-  margin: 0 auto;
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
 }
 .app-header-controls {
   display: flex;
@@ -1451,20 +1462,29 @@ button:disabled {
 }
 .update-check-button { flex: 0 0 auto; }
 .theme-toggle { flex: 0 0 auto; min-height: 38px; }
+
+/* На более узких окнах все три группы остаются в одном ряду. */
+@media (max-width: 1320px) {
+  .app-header-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .app-header-brand-row {
+    justify-content: center;
+  }
+}
 @media (max-width: 860px) {
-  .app-header-inner, .app-header-toolbar { gap: 10px; }
+  .app-header-toolbar { gap: 10px; }
 }
 @media (max-width: 700px) {
   .app-header { padding: 13px 8px; }
   .app-content { padding: 18px 14px; }
-  .app-header-brand-row .app-brand { width: 100%; }
 }
 @media (max-width: 480px) {
   .app-header { padding: 12px 8px; }
   .app-header-toolbar, .app-header-controls { gap: 7px; }
   .update-check-button {
     min-height: 36px;
-    padding: 7px 9px;
+    padding: 7px 8px;
     font-size: 11px;
   }
   .module-nav { flex: 0 0 auto; width: auto; }
