@@ -4,21 +4,18 @@
 
 ## Последняя опубликованная версия
 
-- WorkDesk `0.1.2`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.2.
-- Release commit: `b96ac6f89dd452d3c58866fd8dfa60e93b4f1a2c`.
-- Release workflow run #37: https://github.com/OSwalldt/Help-Desk/actions/runs/50246792552 — **success**.
-- Тег `v0.1.2`, Windows installer, подпись и `latest.json` опубликованы.
-- Пользователь подтвердил, что встроенное обновление обнаружилось и успешно установило обновление.
+- WorkDesk `0.1.3`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.3.
+- Release commit: `e298fc956faaf253aec5939302b2c20d5c58f957`.
+- Release workflow run #39: https://github.com/OSwalldt/Help-Desk/actions/runs/50251140951 — **success**.
+- Подтверждены assets `latest.json`, `WorkDesk_0.1.3_x64-setup.exe` и `WorkDesk_0.1.3_x64-setup.exe.sig`.
+- Предыдущее получение обновления через встроенный Updater пользователь подтверждал; установку именно 0.1.3 отдельно ещё не подтверждал.
 
-## Изменения интерфейса в подготовленном релизе 0.1.3
+## Текущая корректировка интерфейса для 0.1.4
 
-- UI commit: `ff1ad07412eb7ead552ebae7a3319cacffd6d70d` — `Align workspace widths and simplify module navigation`.
-- GitHub Actions run #38: https://github.com/OSwalldt/Help-Desk/actions/runs/50249645509 — **success**.
-- «Новая заявка» в Help Desk и «Текущая деятельность» WorkLog используют одинаковый предел ширины `1144px`.
-- В Help Desk показывается только ссылка `WL`; в WorkLog — только `HD`.
-- Проверка обновлений перенесена в левую группу шапки рядом с названием приложения.
-- Ссылка на другой раздел и переключатель темы находятся справа.
-- Версии в `tauri.conf.json`, `package.json` и `Cargo.toml` повышены до `0.1.3`; релизный commit запускает подписанную публикацию.
+- Исправляется причина расхождения ширины: ранее ограничивался внешний `.worklog-content`, а не сама панель, тогда как Help Desk ограничивал непосредственно `.form-section`. Теперь оба типа панелей получают одинаковую ширину через `--workspace-panel-max-width: 1144px`; внешний WorkLog-контейнер не накладывает второе ограничение.
+- Обе основные страницы используют одинаковые отступы `.app-content`; обе панели имеют собственное одинаковое ограничение ширины.
+- Шапка разделена на верхнюю строку управления и строку названия портала. Проверка обновлений закреплена слева; `WL/HD` и переключатель темы находятся справа. Название выровнено по левому краю рабочей панели.
+- Версии в `tauri.conf.json`, `package.json` и `Cargo.toml` повышены до `0.1.4`; релизный commit запускает одну подписанную публикацию.
 
 ## Архитектура и данные
 

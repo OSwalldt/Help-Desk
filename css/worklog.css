@@ -2,10 +2,13 @@
   display: grid;
   gap: 22px;
   width: 100%;
-  max-width: 1144px;
+  max-width: none;
   margin: 0 auto;
 }
 .worklog-panel {
+  width: 100%;
+  max-width: var(--workspace-panel-max-width, 1144px);
+  margin: 0 auto;
   padding: 22px;
   border: 1px solid var(--border);
   border-radius: 10px;
