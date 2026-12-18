@@ -89,3 +89,15 @@ Release pipeline:
 ## Стартовый запрос
 
 «Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions и не создавай новый запуск, пока предыдущий не завершился. Обновляй документацию вместе с кодом».
+
+
+## Автоматизация публикации
+
+Текущий план релизов реализуется единым `.github/workflows/desktop-check.yml`:
+- обычный push — Windows installer artifact;
+- commit message с `[release]` — signed updater build + автоматический tag и GitHub Release через `tauri-apps/tauri-action@v1`;
+- permission `contents: write`, `GITHUB_TOKEN`; PAT не требуется;
+- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer и генерирует release overlay;
+- отдельный tag-triggered workflow больше не нужен.
+
+Перед push проверить актуальный HEAD и все Actions. После установки изменений сначала дождаться CI. Следующим отдельным commit можно проверить реальную публикацию, подняв версию до 0.1.2 и добавив `[release]` в сообщение. Не объединять проверку инфраструктуры и релизный bump в один commit: сначала убедиться, что workflow компилируется.

@@ -60,3 +60,14 @@
 - Не force push и не переписывать историю.
 - Один набор связанных изменений — один commit и один push.
 - Успешная компиляция не заменяет тест на реальной Windows-системе.
+
+
+## Автоматизация релизов (подготовлено)
+
+- Единый workflow: обычные push собирают Windows installer artifact; commit с маркером `[release]` запускает подписанную публикацию.
+- Для релиза workflow сам создаёт SemVer tag, GitHub Release и `latest.json` через `tauri-apps/tauri-action@v1`.
+- Отдельный tag-triggered release workflow заменяется единым workflow, чтобы один commit запускал одну сборку/публикацию.
+- Используются `GITHUB_TOKEN` и permission `contents: write`; отдельный PAT не нужен.
+- `scripts/prepare-updater-config.mjs` сверяет версии и формирует временный подписанный updater config.
+- Реальное поведение новой схемы ещё не проверено; требуется успешный релизный commit и проверка его assets.
+- Первая подписанная версия 0.1.1 требует ручной установки поверх 0.1.0 из-за placeholder public key в старой сборке.

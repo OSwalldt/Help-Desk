@@ -1,4 +1,4 @@
-name: WorkDesk Windows desktop build
+name: WorkDesk Windows desktop build and release
 
 on:
   workflow_dispatch:
@@ -9,13 +9,18 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 concurrency:
-  group: desktop-build-${{ github.ref }}
+  group: workdesk-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  windows-installer:
+  windows:
     runs-on: windows-latest
+    env:
+      RELEASE_COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,13 +38,41 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
+      - name: Prepare signed updater configuration
+        if: contains(env.RELEASE_COMMIT_MESSAGE, '[release]')
+        id: prepare
+        shell: pwsh
+        env:
+          TAURI_UPDATER_PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBLIC_KEY }}
+        run: node scripts/prepare-updater-config.mjs
+
       - name: Build Windows installer
+        if: ${{ !contains(env.RELEASE_COMMIT_MESSAGE, '[release]') }}
         run: npm run tauri build
 
       - name: Upload Windows installer
+        if: ${{ !contains(env.RELEASE_COMMIT_MESSAGE, '[release]') }}
         uses: actions/upload-artifact@v4
         with:
           name: WorkDesk-Windows-Installer
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build, sign and publish GitHub Release
+        if: contains(env.RELEASE_COMMIT_MESSAGE, '[release]')
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v${{ steps.prepare.outputs.version }}
+          releaseName: WorkDesk v${{ steps.prepare.outputs.version }}
+          releaseBody: "Установка WorkDesk для Windows. Обновление также доступно из приложения."
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: true
+          updaterJsonPreferNsis: true
+          tauriScript: npm run tauri
+          args: --config src-tauri/tauri.release.conf.json
