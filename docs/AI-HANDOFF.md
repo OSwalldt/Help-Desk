@@ -8,7 +8,7 @@
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без разрешения.
 - Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- Базовый HEAD перед подготовкой первого подписанного релиза: `b924a2458e562dbc3fdcdfe563838171183f3bbd`; после version-bump commit получи новый SHA из GitHub.
+- HEAD перед подготовкой релиза 0.1.2: `c9ae8fe2c13073566565a92f67a33a8152143b08`; перед действиями всё равно проверить актуальную ветку.
 - Перед каждой задачей получить актуальный HEAD, последние commits и CI.
 
 ## Читать перед работой
@@ -42,25 +42,27 @@ WorkLog: одна активная деятельность, напоминан�
 
 ## Сборка и updater
 
-Предыдущий подтверждённый Windows CI run: #33, commit `b924a2458e562dbc3fdcdfe563838171183f3bbd`, success:
-https://github.com/OSwalldt/Help-Desk/actions/runs/49269998135
+Последний подтверждённый Windows CI run: #36, commit `c9ae8fe2c13073566565a92f67a33a8152143b08`, success:
+https://github.com/OSwalldt/Help-Desk/actions/runs/50245376588
 
-Updater client skeleton подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка, согласие до установки.
+Updater client подключён: проверка через 3 секунды после запуска, далее каждые 60 секунд, ручная проверка и согласие до установки.
 
-Release pipeline:
-- `.github/workflows/release.yml` запускается только при push tag `v*`.
-- `tauri-apps/tauri-action@v1` собирает/подписывает NSIS updater, публикует GitHub Release и updater manifest.
-- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer между tag, `tauri.conf.json`, `package.json`, `Cargo.toml`, затем генерирует временный `src-tauri/tauri.release.conf.json` с updater artifacts, public key и `requireSignedVersion=true`.
-- Обычный desktop-check не требует signing key и не создаёт updater artifacts.
-- Public repository использует стандартный `windows-latest` runner; стандартные hosted runners в публичных репозиториях GitHub указывает как бесплатные. Не переключаться на Larger Runners.
+Единый release workflow — `.github/workflows/desktop-check.yml`:
+- Обычный push в `worklog-tauri-bootstrap` создаёт Windows installer artifact.
+- Commit message с маркером `[release]` переключает тот же workflow на подписанную сборку и публикацию.
+- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer в `tauri.conf.json`, `package.json`, `Cargo.toml`, создаёт временный release overlay и передаёт версию в следующий шаг.
+- `tauri-apps/tauri-action@v1` автоматически создаёт тег версии, GitHub Release, подписанный updater archive и `latest.json`.
+- Workflow использует `GITHUB_TOKEN` с permission `contents: write`; дополнительный PAT не нужен.
+- Стандартный `windows-latest` runner; не использовать Larger Runners.
+- Отдельного tag-triggered `release.yml` больше нет.
 
 **Ключи готовы со стороны владельца:**
 - Ключевая пара создана локально через Minisign 2.0.1 в Ed25519-режиме.
 - Владелец подтвердил добавление Repository Variable `TAURI_UPDATER_PUBLIC_KEY` и Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-- Не запрашивать содержимое ключей или пароль и не пытаться получать их через чат. Их значения нельзя прочитать через используемый GitHub API.
+- Не запрашивать содержимое ключей или пароль и не пытаться получать их через чат.
 - Приватный ключ и пароль должны иметь резервную копию на стороне владельца.
 
-Первая целевая версия — `0.1.1`. Установленная `0.1.0` была собрана с placeholder public key, поэтому переход на первую подписанную `0.1.1` потребует ручной установки нового EXE. В `0.1.1` будет встроен реальный public key из GitHub Variable; после установки этой версии следующие подписанные обновления смогут проходить через встроенный Updater.
+Подписанный релиз `v0.1.1` уже опубликован. WorkDesk `0.1.0` был собран с placeholder public key, поэтому переход с неё на версию с реальным ключом требует ручной установки подписанного EXE. Commit `[release] WorkDesk 0.1.2` предназначен для проверки автоматической публикации по новой схеме.
 
 Не публиковать private key, пароль, токены и пользовательские данные. Не создавать следующий tag, пока предыдущий Actions run не завершился.
 
@@ -79,25 +81,13 @@ Release pipeline:
 
 ## Следующие шаги
 
-1. Дождаться завершения единственной CI-сборки после version-bump commit.
-2. Если CI успешен, создать тег `v0.1.1` на этом commit; дождаться единственного release workflow.
-3. Проверить в Release наличие NSIS installer, updater archive, signature и `latest.json`.
-4. До установки сделать резервную копию пользовательских данных; вручную установить подписанную `0.1.1` поверх текущей `0.1.0`.
-5. После проверки версии `0.1.1` выпустить следующую тестовую версию и проверить автоматическое обновление.
-6. Проверить сохранность Help Desk localStorage и WorkLog SQLite.
+1. Проверить завершение Actions для commit `[release] WorkDesk 0.1.2`.
+2. Подтвердить автоматическое создание тега `v0.1.2`, GitHub Release и наличие installer, updater archive, signatures и `latest.json`.
+3. Если на компьютере всё ещё `0.1.0`, сделать резервную копию Help Desk localStorage и WorkLog SQLite, затем вручную установить подписанный EXE поверх текущего приложения.
+4. Если установлена подписанная `0.1.1`, проверить поиск и установку `0.1.2` через встроенный Updater.
+5. Проверить сохранность обоих хранилищ после установки/обновления.
 
 ## Стартовый запрос
 
 «Продолжаем WorkDesk. Прочитай README.md, docs/PROJECT-PASSPORT.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT-STATUS.md, docs/ROADMAP.md, docs/UPDATER.md, docs/AI-HANDOFF.md и README-WINDOWS.md. Проверь актуальный HEAD и CI ветки worklog-tauri-bootstrap. Не меняй main и резервные ветки. Сохраняй два самостоятельных портала и данные. Все связанные изменения выполняй одним commit и одним push через Git Data API. Не запускай лишние Actions и не создавай новый запуск, пока предыдущий не завершился. Обновляй документацию вместе с кодом».
 
-
-## Автоматизация публикации
-
-Текущий план релизов реализуется единым `.github/workflows/desktop-check.yml`:
-- обычный push — Windows installer artifact;
-- commit message с `[release]` — signed updater build + автоматический tag и GitHub Release через `tauri-apps/tauri-action@v1`;
-- permission `contents: write`, `GITHUB_TOKEN`; PAT не требуется;
-- `scripts/prepare-updater-config.mjs` проверяет совпадение SemVer и генерирует release overlay;
-- отдельный tag-triggered workflow больше не нужен.
-
-Перед push проверить актуальный HEAD и все Actions. После установки изменений сначала дождаться CI. Следующим отдельным commit можно проверить реальную публикацию, подняв версию до 0.1.2 и добавив `[release]` в сообщение. Не объединять проверку инфраструктуры и релизный bump в один commit: сначала убедиться, что workflow компилируется.
