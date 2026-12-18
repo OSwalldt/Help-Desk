@@ -8,7 +8,7 @@
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без разрешения.
 - Backups: `backup/pre-worklog-2026-12-14`, `backup/worklog-before-desktop-2026-12-14`.
-- Последний опубликованный релизный commit: `b96ac6f89dd452d3c58866fd8dfa60e93b4f1a2c` (WorkDesk 0.1.2). Перед началом работы получить актуальный HEAD рабочей ветки.
+- Последний опубликованный релизный commit: `b96ac6f89dd452d3c58866fd8dfa60e93b4f1a2c` (WorkDesk 0.1.2). Последний UI commit: `ff1ad07412eb7ead552ebae7a3319cacffd6d70d`. Перед началом работы получить актуальный HEAD рабочей ветки.
 - Перед каждой задачей получить актуальный HEAD, последние commits и CI.
 
 ## Читать перед работой
@@ -44,8 +44,11 @@ WorkLog: одна активная деятельность, напоминан�
 
 ## Сборка и updater
 
-Последний подтверждённый release workflow run: #37, commit `b96ac6f89dd452d3c58866fd8dfa60e93b4f1a2c`, success:
+Последний подтверждённый релизный run: #37, commit `b96ac6f89dd452d3c58866fd8dfa60e93b4f1a2c`, success:
 https://github.com/OSwalldt/Help-Desk/actions/runs/50246792552
+
+Последний UI run: #38, commit `ff1ad07412eb7ead552ebae7a3319cacffd6d70d`, success:
+https://github.com/OSwalldt/Help-Desk/actions/runs/50249645509
 
 Пользователь подтвердил, что встроенное обновление успешно обнаружилось и установилось.
 
