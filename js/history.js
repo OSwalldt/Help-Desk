@@ -1,6 +1,6 @@
 import { loadItems, saveItems } from './storage.js';
 import { copyText } from './clipboard.js';
-import { formatHistoryMeta } from './date-utils.js';
+import { formatHistoryMeta, formatArchiveMeta } from './date-utils.js';
 
 function formatItem(item) {
   return [
@@ -475,6 +475,14 @@ function createHistoryCard(item, startEdit) {
   meta.className = 'history-meta';
   meta.textContent = formatHistoryMeta(item);
 
+  const archiveMetaText = formatArchiveMeta(item);
+  let archiveMeta = null;
+  if (archiveMetaText) {
+    archiveMeta = document.createElement('div');
+    archiveMeta.className = 'history-archive-meta';
+    archiveMeta.textContent = archiveMetaText;
+  }
+
   const content = document.createElement('div');
   content.className = 'history-text';
   content.appendChild(document.createTextNode(
@@ -543,7 +551,9 @@ function createHistoryCard(item, startEdit) {
   );
 
   actions.append(edit, copy, remove);
-  card.append(toggles, meta, content, actions);
+  card.append(toggles, meta);
+  if (archiveMeta) card.appendChild(archiveMeta);
+  card.append(content, actions);
   return card;
 }
 

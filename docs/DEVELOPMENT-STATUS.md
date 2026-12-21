@@ -4,9 +4,9 @@
 
 ## Последняя опубликованная версия
 
-- WorkDesk `0.1.11`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.11.
-- Тег `v0.1.11` и установщик публикуются workflow `.github/workflows/desktop-check.yml` после release commit.
-- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.11_x64-setup.exe`, `WorkDesk_0.1.11_x64-setup.exe.sig`.
+- WorkDesk `0.1.13`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.13.
+- Тег `v0.1.13` и установщик публикуются workflow `.github/workflows/desktop-check.yml` после release commit.
+- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.13_x64-setup.exe`, `WorkDesk_0.1.13_x64-setup.exe.sig`.
 - Пользователь ранее подтвердил встроенное обновление на одном из предыдущих переходов; установку версии 0.1.11 на рабочем компьютере отдельно не подтверждали.
 
 ## Интерфейс

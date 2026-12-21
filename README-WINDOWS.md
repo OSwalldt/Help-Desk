@@ -2,11 +2,11 @@
 
 ## Актуальный установщик
 
-Последний подписанный релиз — [WorkDesk v0.1.11](https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.11).
+Последний подписанный релиз — [WorkDesk v0.1.13](https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.13).
 
-[Скачать WorkDesk_0.1.11_x64-setup.exe](https://github.com/OSwalldt/Help-Desk/releases/download/v0.1.11/WorkDesk_0.1.11_x64-setup.exe)
+[Скачать WorkDesk_0.1.13_x64-setup.exe](https://github.com/OSwalldt/Help-Desk/releases/download/v0.1.13/WorkDesk_0.1.13_x64-setup.exe)
 
-На странице релиза также опубликованы `WorkDesk_0.1.11_x64-setup.exe.sig` (подпись) и `latest.json` (манифест updater). Отдельный ZIP updater-пакет текущая конфигурация не создаёт. Готовому EXE не нужны Node.js, Rust или инструменты разработки.
+На странице релиза также опубликованы `WorkDesk_0.1.13_x64-setup.exe.sig` (подпись) и `latest.json` (манифест updater). Отдельный ZIP updater-пакет текущая конфигурация не создаёт. Готовому EXE не нужны Node.js, Rust или инструменты разработки.
 
 ## Установка и переход со старой версии
 

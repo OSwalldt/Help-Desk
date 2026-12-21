@@ -61,14 +61,18 @@ export function formatHistoryMeta(item) {
     }
   }
 
-  if (item.archived && item.archivedAt) {
-    const archivedAt = new Date(item.archivedAt);
-    if (!Number.isNaN(archivedAt.getTime())) {
-      const archivedDate = String(archivedAt.getDate()).padStart(2, '0') + '.' +
-        String(archivedAt.getMonth() + 1).padStart(2, '0') + '.' +
-        archivedAt.getFullYear() + ', ' + formatClock(archivedAt);
-      result += (result ? ' · ' : '') + 'В архиве: ' + archivedDate;
-    }
-  }
   return result;
+}
+
+export function formatArchiveMeta(item) {
+  if (!item.archived || !item.archivedAt) return '';
+
+  const archivedAt = new Date(item.archivedAt);
+  if (Number.isNaN(archivedAt.getTime())) return '';
+
+  const archivedDate = String(archivedAt.getDate()).padStart(2, '0') + '.' +
+    String(archivedAt.getMonth() + 1).padStart(2, '0') + '.' +
+    archivedAt.getFullYear() + ', ' + formatClock(archivedAt);
+
+  return 'В архиве: ' + archivedDate;
 }
