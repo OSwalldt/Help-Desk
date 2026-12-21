@@ -1649,9 +1649,9 @@ button:disabled {
 
 /* Одно поле даты архива с кнопкой календаря внутри справа */
 .archive-date-control {
-  flex: 1 1 420px;
-  min-width: 280px;
-  max-width: 560px;
+  flex: 0 1 260px;
+  min-width: 190px;
+  max-width: 260px;
 }
 
 .archive-date-input-wrap {
@@ -1712,6 +1712,7 @@ button:disabled {
 
 @media (max-width: 700px) {
   .archive-date-control {
+    flex: 1 1 100%;
     max-width: none;
   }
 }
