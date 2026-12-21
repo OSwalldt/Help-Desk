@@ -92,13 +92,12 @@
         <div id="archiveFilter" class="archive-filter" hidden>
           <div class="archive-filter-title">Поиск заявок по дате архивации</div>
           <div class="archive-filter-row">
-            <div class="archive-filter-field">
-              <label for="archiveDateText">Введите дату</label>
-              <input id="archiveDateText" type="text" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
-            </div>
-            <div class="archive-filter-field archive-calendar-field">
-              <label for="archiveDatePicker">Или выберите в календаре</label>
-              <input id="archiveDatePicker" type="date">
+            <div class="archive-filter-field archive-date-control">
+              <label for="archiveDateText">Выберите дату — вручную или через календарь</label>
+              <div class="archive-date-inputs">
+                <input id="archiveDateText" type="text" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="off" aria-label="Введите дату вручную" aria-describedby="archiveDateHint">
+                <input id="archiveDatePicker" type="date" aria-label="Выберите дату в календаре" title="Выберите дату в календаре" aria-describedby="archiveDateHint">
+              </div>
             </div>
             <button type="button" id="archiveShowAllDates" class="history-toolbar-button">Показать все даты</button>
           </div>
