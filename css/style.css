@@ -1647,72 +1647,67 @@ button:disabled {
 }
 
 
-/* Единый блок фильтра даты архива: ручной ввод и календарь */
+/* Одно поле даты архива с кнопкой календаря внутри справа */
 .archive-date-control {
   flex: 1 1 420px;
   min-width: 280px;
   max-width: 560px;
 }
 
-.archive-date-inputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--white);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.archive-date-inputs:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px #8DB9FF30;
-}
-
-.archive-date-inputs input {
+.archive-date-input-wrap {
+  position: relative;
   width: 100%;
-  min-width: 0;
+}
+
+.archive-date-input-wrap #archiveDateText {
+  width: 100%;
+  min-height: 40px;
+  padding-right: 50px;
+}
+
+.archive-date-picker-native {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 44px;
+  height: 100%;
   min-height: 40px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  box-shadow: none;
-}
-
-.archive-date-inputs input + input {
-  border-left: 1px solid var(--border);
-}
-
-.archive-date-inputs input:focus {
-  outline: none;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.archive-date-inputs input[type="date"] {
+  opacity: 0;
   cursor: pointer;
 }
 
-.archive-date-inputs input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
+.archive-date-picker-native:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-:root[data-theme="dark"] .archive-date-inputs input {
-  border-color: transparent;
-  background: transparent;
-  color: var(--text);
+.archive-date-picker-icon {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
 }
 
-:root[data-theme="dark"] .archive-date-inputs input + input {
-  border-left-color: var(--border);
+.archive-date-picker-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
-:root[data-theme="dark"] .archive-date-inputs input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.82);
+:root[data-theme="dark"] .archive-date-picker-icon {
+  color: #D0C5BB;
 }
 
 @media (max-width: 700px) {

@@ -2,10 +2,10 @@
 
 ## Текущий опубликованный релиз
 
-- Версия: `0.1.10`.
-- GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.10.
+- Версия: `0.1.11`.
+- GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.11.
 - Release workflow публикует тег и assets через `tauri-apps/tauri-action@v1`.
-- Assets релиза: `WorkDesk_0.1.10_x64-setup.exe`, `WorkDesk_0.1.10_x64-setup.exe.sig` и `latest.json`.
+- Assets релиза: `WorkDesk_0.1.11_x64-setup.exe`, `WorkDesk_0.1.11_x64-setup.exe.sig` и `latest.json`.
 - Отдельного ZIP updater-пакета в текущей конфигурации нет.
 
 ## Схема публикации
@@ -52,7 +52,7 @@
 
 Endpoint updater: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
 
-Пользователь ранее подтвердил успешное получение и установку обновления через встроенный механизм. Это не является подтверждением установки WorkDesk 0.1.10 на текущем компьютере или сохранности данных после всех переходов.
+Пользователь ранее подтвердил успешное получение и установку обновления через встроенный механизм. Это не является подтверждением установки WorkDesk 0.1.11 на текущем компьютере или сохранности данных после всех переходов.
 
 ## Первый переход с версии 0.1.0
 
@@ -74,12 +74,12 @@ WorkDesk `0.1.0` был собран с placeholder public key `REPLACE_WITH_TAU
 ## Проверки и ограничения
 
 - Успешная CI-сборка подтверждает сборку/публикацию, но не реальную установку, runtime auto-update или сохранность пользовательских данных.
-- Для v0.1.10 проверены Windows installer `.exe`, подпись `.exe.sig` и `latest.json`.
+- Для v0.1.11 проверены Windows installer `.exe`, подпись `.exe.sig` и `latest.json`.
 - Отдельный ZIP updater-архив не является ожидаемым asset в текущей конфигурации `updaterJsonPreferNsis: true`.
 - Проверять обновление с предыдущей подписанной версии, отказ пользователя от установки, сохранность данных и обработку неверной подписи.
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
 - Help Desk localStorage и WorkLog SQLite остаются отдельными хранилищами.
-- Архивация Help Desk не переносит заявки в отдельную БД и не удаляет их из `call_requests_v2`; фильтрация архива по дням использует сохранённое поле `archivedAt`; ручной ввод даты и календарь размещены в одном блоке.
+- Архивация Help Desk не переносит заявки в отдельную БД и не удаляет их из `call_requests_v2`; фильтрация архива по дням использует сохранённое поле `archivedAt`; ручной ввод даты и календарь используют одно поле; значок календаря расположен внутри поля справа.
 
 Официальные источники:
 - https://v2.tauri.app/plugin/updater/

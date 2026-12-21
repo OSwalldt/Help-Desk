@@ -262,7 +262,7 @@ function applyArchiveDateFilter(dateKey) {
 
   updateArchiveDateHint(dateKey
     ? 'Показаны заявки, отправленные в архив ' + formatArchiveDateLabel(dateKey) + '.'
-    : 'Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+    : 'Введите дату вручную или нажмите значок календаря справа. Очистите поле, чтобы увидеть все дни архива.');
   renderHistory(currentStartEdit);
 }
 
@@ -273,7 +273,7 @@ function resetArchiveDateFilter() {
   const calendarInput = document.getElementById('archiveDatePicker');
   if (textInput) textInput.value = '';
   if (calendarInput) calendarInput.value = '';
-  updateArchiveDateHint('Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+  updateArchiveDateHint('Введите дату вручную или нажмите значок календаря справа. Очистите поле, чтобы увидеть все дни архива.');
 }
 
 function initArchiveDateControls() {
@@ -292,7 +292,7 @@ function initArchiveDateControls() {
       archiveDateFilter = '';
       archiveDateError = '';
       if (calendarInput) calendarInput.value = '';
-      updateArchiveDateHint('Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+      updateArchiveDateHint('Введите дату вручную или нажмите значок календаря справа. Очистите поле, чтобы увидеть все дни архива.');
     } else {
       const dateKey = parseArchiveDateInput(formatted);
       if (!dateKey) {
