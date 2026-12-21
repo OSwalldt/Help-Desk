@@ -2,11 +2,11 @@
 
 ## Актуальный установщик
 
-Последний подписанный релиз — [WorkDesk v0.1.6](https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6).
+Последний подписанный релиз — [WorkDesk v0.1.7](https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.7).
 
-[Скачать WorkDesk_0.1.6_x64-setup.exe](https://github.com/OSwalldt/Help-Desk/releases/download/v0.1.6/WorkDesk_0.1.6_x64-setup.exe)
+[Скачать WorkDesk_0.1.7_x64-setup.exe](https://github.com/OSwalldt/Help-Desk/releases/download/v0.1.7/WorkDesk_0.1.7_x64-setup.exe)
 
-На странице релиза также опубликованы `WorkDesk_0.1.6_x64-setup.exe.sig` (подпись) и `latest.json` (манифест updater). Отдельный ZIP updater-пакет текущая конфигурация не создаёт. Готовому EXE не нужны Node.js, Rust или инструменты разработки.
+На странице релиза также опубликованы `WorkDesk_0.1.7_x64-setup.exe.sig` (подпись) и `latest.json` (манифест updater). Отдельный ZIP updater-пакет текущая конфигурация не создаёт. Готовому EXE не нужны Node.js, Rust или инструменты разработки.
 
 ## Установка и переход со старой версии
 
@@ -46,7 +46,7 @@
 
 Endpoint: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
 
-Пользователь ранее подтвердил, что встроенный механизм успешно получил и установил обновление. Это не заменяет отдельной проверки версии 0.1.6 и сохранности данных на конкретном компьютере.
+Пользователь ранее подтвердил, что встроенный механизм успешно получил и установил обновление. Это не заменяет отдельной проверки версии 0.1.7 и сохранности данных на конкретном компьютере.
 
 ## Временные CI-сборки
 

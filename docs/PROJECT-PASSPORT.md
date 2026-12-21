@@ -1,12 +1,12 @@
 # Паспорт проекта WorkDesk
 
-Главный документ продуктовых договорённостей. Актуально на 18.12.2026.
+Главный документ продуктовых договорённостей. Актуально на 21.12.2026.
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка разработки: `worklog-tauri-bootstrap`.
-- Последняя опубликованная версия: `0.1.6`.
-- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
-- Release workflow: [Actions №42](https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331), `success`.
+- Последняя опубликованная версия: `0.1.7`.
+- Страница релиза: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.7.
+- Релиз публикуется workflow `.github/workflows/desktop-check.yml` по commit с маркером `[release]`.
 - `main` и резервные ветки не менять без прямого разрешения.
 
 ## Назначение
@@ -54,7 +54,7 @@ HTML, CSS, JavaScript ES modules, Vite, Tauri 2, Rust, SQLite, GitHub Actions.
 - Desktop productName: `WorkDesk`.
 - Внутренние порталы: `Help Desk`, `WorkLog`.
 - Tauri identifier: `ru.oswalldt.helpdesk-worklog`.
-- Актуальная версия конфигурации: `0.1.6`.
+- Актуальная версия конфигурации: `0.1.7`.
 
 Не менять identifier без анализа последствий для app-data. Смена productName сама по себе не доказывает сохранность данных прежней установки.
 

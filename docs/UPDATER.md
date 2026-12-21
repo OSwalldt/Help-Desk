@@ -2,11 +2,10 @@
 
 ## Текущий опубликованный релиз
 
-- Версия: `0.1.6`.
-- GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6.
-- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
-- GitHub Actions run №42: https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331 — **success**.
-- Подтверждены assets `WorkDesk_0.1.6_x64-setup.exe`, `WorkDesk_0.1.6_x64-setup.exe.sig` и `latest.json`.
+- Версия: `0.1.7`.
+- GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.7.
+- Release workflow публикует тег и assets через `tauri-apps/tauri-action@v1`.
+- Assets релиза: `WorkDesk_0.1.7_x64-setup.exe`, `WorkDesk_0.1.7_x64-setup.exe.sig` и `latest.json`.
 - Отдельного ZIP updater-пакета в текущей конфигурации нет.
 
 ## Схема публикации
@@ -53,7 +52,7 @@
 
 Endpoint updater: `https://github.com/OSwalldt/Help-Desk/releases/latest/download/latest.json`.
 
-Пользователь ранее подтвердил успешное получение и установку обновления через встроенный механизм. Это не является подтверждением установки WorkDesk 0.1.6 на текущем компьютере или сохранности данных после всех переходов.
+Пользователь ранее подтвердил успешное получение и установку обновления через встроенный механизм. Это не является подтверждением установки WorkDesk 0.1.7 на текущем компьютере или сохранности данных после всех переходов.
 
 ## Первый переход с версии 0.1.0
 
@@ -75,7 +74,7 @@ WorkDesk `0.1.0` был собран с placeholder public key `REPLACE_WITH_TAU
 ## Проверки и ограничения
 
 - Успешная CI-сборка подтверждает сборку/публикацию, но не реальную установку, runtime auto-update или сохранность пользовательских данных.
-- Для v0.1.6 проверены Windows installer `.exe`, подпись `.exe.sig` и `latest.json`.
+- Для v0.1.7 проверены Windows installer `.exe`, подпись `.exe.sig` и `latest.json`.
 - Отдельный ZIP updater-архив не является ожидаемым asset в текущей конфигурации `updaterJsonPreferNsis: true`.
 - Проверять обновление с предыдущей подписанной версии, отказ пользователя от установки, сохранность данных и обработку неверной подписи.
 - Не менять identifier `ru.oswalldt.helpdesk-worklog`.
