@@ -2,6 +2,17 @@
   box-sizing: border-box;
 }
 
+/* Скрываем полосу прокрутки окна, не отключая прокрутку содержимого */
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 :root {
   --navy: #202B3B;
   --slate: #344155;
