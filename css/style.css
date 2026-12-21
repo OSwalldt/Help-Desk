@@ -270,6 +270,96 @@ button:disabled {
   display: none;
 }
 
+.archive-filter[hidden],
+.archive-groups[hidden],
+.history-board[hidden] {
+  display: none !important;
+}
+
+.archive-filter {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+}
+
+.archive-filter-title {
+  margin-bottom: 12px;
+  color: var(--navy);
+  font-weight: 650;
+}
+
+.archive-filter-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.archive-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 190px;
+}
+
+.archive-filter-field label {
+  margin: 0;
+  font-size: 13px;
+}
+
+.archive-filter-field input {
+  min-height: 38px;
+}
+
+.archive-date-hint {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.archive-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.archive-day-group {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.archive-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.archive-day-heading h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.archive-day-board {
+  gap: 12px;
+}
+
+.archive-day-list {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.archive-empty {
+  margin-top: 8px;
+}
+
 /* Три колонки по статусам */
 
 .history-board {
@@ -488,6 +578,32 @@ button:disabled {
 .history-action-restore:hover {
   background: #E5F5EC;
   color: #397454;
+}
+
+:root[data-theme="dark"] .archive-filter,
+:root[data-theme="dark"] .archive-day-group {
+  background: var(--white);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .archive-filter-title,
+:root[data-theme="dark"] .archive-day-heading h3 {
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  .archive-filter-row {
+    align-items: stretch;
+  }
+
+  .archive-filter-field,
+  .archive-filter-row > button {
+    width: 100%;
+  }
+
+  .archive-day-board {
+    grid-template-columns: 1fr;
+  }
 }
 
 .history-action-button:focus-visible {

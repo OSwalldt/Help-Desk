@@ -153,9 +153,9 @@ function openWaitingDialog(item, startEdit) {
 }
 
 const statuses = [
-  { status: 'inProgress', countId: 'countInProgress', hostId: 'historyInProgress', empty: 'Заявок в работе пока нет.' },
-  { status: 'waiting', countId: 'countWaiting', hostId: 'historyWaiting', empty: 'Заявок в ожидании пока нет.' },
-  { status: 'completed', countId: 'countCompleted', hostId: 'historyCompleted', empty: 'Выполненных заявок пока нет.' }
+  { status: 'inProgress', title: 'В работе', countId: 'countInProgress', hostId: 'historyInProgress', empty: 'Заявок в работе пока нет.' },
+  { status: 'waiting', title: 'Ожидание', countId: 'countWaiting', hostId: 'historyWaiting', empty: 'Заявок в ожидании пока нет.' },
+  { status: 'completed', title: 'Выполнено', countId: 'countCompleted', hostId: 'historyCompleted', empty: 'Выполненных заявок пока нет.' }
 ];
 
 function getItemStatus(item) {
@@ -181,11 +181,151 @@ function updateColumnCounts(items) {
 let currentStartEdit = null;
 let showingArchive = false;
 let historyNotice = '';
+let archiveDateFilter = '';
+let archiveDateError = '';
 
 document.addEventListener('helpdesk:show-current-history', () => {
   showingArchive = false;
   historyNotice = '';
 });
+
+function getArchiveDateKey(item) {
+  if (!item.archivedAt) return '';
+  const date = new Date(item.archivedAt);
+  if (Number.isNaN(date.getTime())) return '';
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function formatArchiveDateLabel(dateKey) {
+  if (!dateKey) return 'Дата не указана';
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+function formatArchiveDateInput(dateKey) {
+  if (!dateKey) return '';
+  const [year, month, day] = dateKey.split('-');
+  return day + '.' + month + '.' + year;
+}
+
+function parseArchiveDateInput(value) {
+  const match = String(value || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (!match) return null;
+
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (year < 1900 || year > 9999) return null;
+
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) return null;
+
+  return [
+    String(year).padStart(4, '0'),
+    String(month).padStart(2, '0'),
+    String(day).padStart(2, '0')
+  ].join('-');
+}
+
+function formatArchiveDateInputWhileTyping(value) {
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return digits.slice(0, 2) + '.' + digits.slice(2);
+  return digits.slice(0, 2) + '.' + digits.slice(2, 4) + '.' + digits.slice(4);
+}
+
+function updateArchiveDateHint(message) {
+  const hint = document.getElementById('archiveDateHint');
+  if (hint) hint.textContent = message;
+}
+
+function applyArchiveDateFilter(dateKey) {
+  archiveDateFilter = dateKey;
+  archiveDateError = '';
+  const textInput = document.getElementById('archiveDateText');
+  const calendarInput = document.getElementById('archiveDatePicker');
+
+  if (textInput) textInput.value = formatArchiveDateInput(dateKey);
+  if (calendarInput) calendarInput.value = dateKey;
+
+  updateArchiveDateHint(dateKey
+    ? 'Показаны заявки, отправленные в архив ' + formatArchiveDateLabel(dateKey) + '.'
+    : 'Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+  renderHistory(currentStartEdit);
+}
+
+function resetArchiveDateFilter() {
+  archiveDateFilter = '';
+  archiveDateError = '';
+  const textInput = document.getElementById('archiveDateText');
+  const calendarInput = document.getElementById('archiveDatePicker');
+  if (textInput) textInput.value = '';
+  if (calendarInput) calendarInput.value = '';
+  updateArchiveDateHint('Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+}
+
+function initArchiveDateControls() {
+  const textInput = document.getElementById('archiveDateText');
+  const calendarInput = document.getElementById('archiveDatePicker');
+  const showAllButton = document.getElementById('archiveShowAllDates');
+
+  if (!textInput || textInput.dataset.initialized === 'true') return;
+  textInput.dataset.initialized = 'true';
+
+  textInput.addEventListener('input', () => {
+    const formatted = formatArchiveDateInputWhileTyping(textInput.value);
+    if (textInput.value !== formatted) textInput.value = formatted;
+
+    if (!formatted) {
+      archiveDateFilter = '';
+      archiveDateError = '';
+      if (calendarInput) calendarInput.value = '';
+      updateArchiveDateHint('Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.');
+    } else {
+      const dateKey = parseArchiveDateInput(formatted);
+      if (!dateKey) {
+        archiveDateFilter = null;
+        archiveDateError = formatted.length < 10
+          ? 'Введите дату полностью в формате ДД.ММ.ГГГГ.'
+          : 'Такой даты в календаре нет. Проверьте день, месяц и год.';
+        if (calendarInput) calendarInput.value = '';
+        updateArchiveDateHint(archiveDateError);
+      } else {
+        archiveDateFilter = dateKey;
+        archiveDateError = '';
+        if (calendarInput) calendarInput.value = dateKey;
+        updateArchiveDateHint('Показаны заявки, отправленные в архив ' + formatArchiveDateLabel(dateKey) + '.');
+      }
+    }
+    renderHistory(currentStartEdit);
+  });
+
+  if (calendarInput) {
+    calendarInput.addEventListener('change', () => {
+      applyArchiveDateFilter(calendarInput.value);
+    });
+  }
+
+  if (showAllButton) {
+    showAllButton.addEventListener('click', () => {
+      resetArchiveDateFilter();
+      renderHistory(currentStartEdit);
+      textInput.focus();
+    });
+  }
+}
 
 function createToolbarButton(label, className, onClick) {
   const button = document.createElement('button');
@@ -407,8 +547,102 @@ function createHistoryCard(item, startEdit) {
   return card;
 }
 
+function renderArchiveGroups(archivedItems) {
+  const container = document.getElementById('archiveGroups');
+  if (!container) return;
+  container.replaceChildren();
+
+  if (archiveDateError) {
+    const message = document.createElement('div');
+    message.className = 'empty archive-empty';
+    message.textContent = archiveDateError;
+    container.appendChild(message);
+    return;
+  }
+
+  const groups = new Map();
+  archivedItems.forEach(item => {
+    const dateKey = getArchiveDateKey(item) || 'undated';
+    if (archiveDateFilter && dateKey !== archiveDateFilter) return;
+    if (!groups.has(dateKey)) groups.set(dateKey, []);
+    groups.get(dateKey).push(item);
+  });
+
+  const dateKeys = [...groups.keys()].sort((first, second) => {
+    if (first === 'undated') return 1;
+    if (second === 'undated') return -1;
+    return second.localeCompare(first);
+  });
+
+  if (dateKeys.length === 0) {
+    const message = document.createElement('div');
+    message.className = 'empty archive-empty';
+    message.textContent = archiveDateFilter
+      ? 'На ' + formatArchiveDateLabel(archiveDateFilter) + ' архивных заявок нет.'
+      : 'Архив пока пуст.';
+    container.appendChild(message);
+    return;
+  }
+
+  dateKeys.forEach(dateKey => {
+    const dayItems = groups.get(dateKey);
+    const dayGroup = document.createElement('section');
+    dayGroup.className = 'archive-day-group';
+
+    const heading = document.createElement('div');
+    heading.className = 'archive-day-heading';
+
+    const title = document.createElement('h3');
+    title.textContent = dateKey === 'undated' ? 'Дата архивации не указана' : formatArchiveDateLabel(dateKey);
+
+    const total = document.createElement('span');
+    total.className = 'history-tab-count';
+    total.textContent = String(dayItems.length) + ' заявок';
+    heading.append(title, total);
+
+    const board = document.createElement('div');
+    board.className = 'history-board archive-day-board';
+
+    statuses.forEach(status => {
+      const column = document.createElement('section');
+      column.className = 'history-column archive-day-column';
+
+      const columnHeading = document.createElement('div');
+      columnHeading.className = 'history-column-heading';
+
+      const columnTitle = document.createElement('h3');
+      columnTitle.textContent = status.title;
+
+      const columnItems = dayItems.filter(item => getItemStatus(item) === status.status);
+      const columnCount = document.createElement('span');
+      columnCount.className = 'history-tab-count';
+      columnCount.textContent = String(columnItems.length);
+      columnHeading.append(columnTitle, columnCount);
+
+      const list = document.createElement('div');
+      list.className = 'history-column-list archive-day-list';
+
+      if (columnItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = status.empty;
+        list.appendChild(empty);
+      } else {
+        columnItems.forEach(item => list.appendChild(createHistoryCard(item, currentStartEdit)));
+      }
+
+      column.append(columnHeading, list);
+      board.appendChild(column);
+    });
+
+    dayGroup.append(heading, board);
+    container.appendChild(dayGroup);
+  });
+}
+
 export function renderHistory(startEdit) {
   currentStartEdit = startEdit;
+  initArchiveDateControls();
   const items = loadItems();
 
   // Переводим заявки, оставшиеся в старом отложенном состоянии, в обычный статус «Выполнено».
@@ -430,24 +664,32 @@ export function renderHistory(startEdit) {
   const title = document.getElementById('historyTitle');
   if (title) title.textContent = showingArchive ? 'Архив заявок' : 'История заявок';
 
+  const archiveFilter = document.getElementById('archiveFilter');
+  const archiveGroups = document.getElementById('archiveGroups');
+  const historyBoard = document.getElementById('historyBoard');
+  if (archiveFilter) archiveFilter.hidden = !showingArchive;
+  if (archiveGroups) archiveGroups.hidden = !showingArchive;
+  if (historyBoard) historyBoard.hidden = showingArchive;
+
   const toolbar = document.querySelector('.history-toolbar');
   if (toolbar) {
     toolbar.replaceChildren();
 
     if (showingArchive) {
       toolbar.appendChild(createToolbarButton(
-        `Текущие заявки (${activeItems.length})`,
+        'Текущие заявки (' + activeItems.length + ')',
         'history-toolbar-button',
         () => {
           showingArchive = false;
           historyNotice = '';
+          resetArchiveDateFilter();
           renderHistory(currentStartEdit);
         }
       ));
 
       if (archivedItems.length > 0) {
         toolbar.appendChild(createToolbarButton(
-          `Вернуть все из архива (${archivedItems.length})`,
+          'Вернуть все из архива (' + archivedItems.length + ')',
           'history-toolbar-button primary',
           () => {
             const current = loadItems();
@@ -461,14 +703,15 @@ export function renderHistory(startEdit) {
             if (restored === 0) return;
             saveItems(current);
             showingArchive = false;
-            historyNotice = `В текущую историю возвращено заявок: ${restored}.`;
+            resetArchiveDateFilter();
+            historyNotice = 'В текущую историю возвращено заявок: ' + restored + '.';
             renderHistory(currentStartEdit);
           }
         ));
       }
     } else {
       const archiveAllButton = createToolbarButton(
-        `Архивировать все заявки (${activeItems.length})`,
+        'Архивировать все заявки (' + activeItems.length + ')',
         'history-toolbar-button primary',
         () => {
           const current = loadItems();
@@ -482,7 +725,7 @@ export function renderHistory(startEdit) {
           });
           if (archived === 0) return;
           saveItems(current);
-          historyNotice = `В архив перемещено заявок: ${archived}.`;
+          historyNotice = 'В архив перемещено заявок: ' + archived + '.';
           renderHistory(currentStartEdit);
         }
       );
@@ -490,11 +733,12 @@ export function renderHistory(startEdit) {
       toolbar.appendChild(archiveAllButton);
 
       toolbar.appendChild(createToolbarButton(
-        `Архив (${archivedItems.length})`,
+        'Архив (' + archivedItems.length + ')',
         'history-toolbar-button',
         () => {
           showingArchive = true;
           historyNotice = '';
+          resetArchiveDateFilter();
           renderHistory(currentStartEdit);
         }
       ));
@@ -503,8 +747,13 @@ export function renderHistory(startEdit) {
 
   const notice = document.getElementById('historyNotice');
   if (notice) notice.textContent = historyNotice;
-  updateColumnCounts(visibleItems);
 
+  if (showingArchive) {
+    renderArchiveGroups(archivedItems);
+    return;
+  }
+
+  updateColumnCounts(visibleItems);
   statuses.forEach(status => {
     const host = document.getElementById(status.hostId);
     if (!host) return;
@@ -514,9 +763,7 @@ export function renderHistory(startEdit) {
     if (!filteredItems.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = showingArchive
-        ? 'В архиве пока нет заявок с этим статусом.'
-        : status.empty;
+      empty.textContent = status.empty;
       host.appendChild(empty);
       return;
     }

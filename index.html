@@ -89,7 +89,22 @@
         <div class="section-heading"><h2 id="historyTitle">История заявок</h2></div>
         <div class="history-toolbar" aria-label="Управление историей заявок"></div>
         <div id="historyNotice" class="history-notice" role="status" aria-live="polite"></div>
-        <div class="history-board">
+        <div id="archiveFilter" class="archive-filter" hidden>
+          <div class="archive-filter-title">Поиск заявок по дате архивации</div>
+          <div class="archive-filter-row">
+            <div class="archive-filter-field">
+              <label for="archiveDateText">Введите дату</label>
+              <input id="archiveDateText" type="text" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+            </div>
+            <div class="archive-filter-field archive-calendar-field">
+              <label for="archiveDatePicker">Или выберите в календаре</label>
+              <input id="archiveDatePicker" type="date">
+            </div>
+            <button type="button" id="archiveShowAllDates" class="history-toolbar-button">Показать все даты</button>
+          </div>
+          <div id="archiveDateHint" class="archive-date-hint" role="status" aria-live="polite">Выберите дату или оставьте поле пустым, чтобы увидеть все дни архива.</div>
+        </div>
+        <div class="history-board" id="historyBoard">
           <section class="history-column" aria-labelledby="headingInProgress">
             <div class="history-column-heading"><h3 id="headingInProgress">В работе</h3><span class="history-tab-count" id="countInProgress">0</span></div>
             <div class="history-column-list" id="historyInProgress"></div>
@@ -103,6 +118,7 @@
             <div class="history-column-list" id="historyCompleted"></div>
           </section>
         </div>
+        <section id="archiveGroups" class="archive-groups" hidden aria-label="Архив заявок по дням"></section>
       </section>
     </main>
   </div>
