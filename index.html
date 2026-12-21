@@ -86,8 +86,9 @@
         </form>
       </section>
       <section class="history-section">
-        <div class="section-heading"><h2>История заявок</h2></div>
-        <div class="history-toolbar"></div>
+        <div class="section-heading"><h2 id="historyTitle">История заявок</h2></div>
+        <div class="history-toolbar" aria-label="Управление историей заявок"></div>
+        <div id="historyNotice" class="history-notice" role="status" aria-live="polite"></div>
         <div class="history-board">
           <section class="history-column" aria-labelledby="headingInProgress">
             <div class="history-column-heading"><h3 id="headingInProgress">В работе</h3><span class="history-tab-count" id="countInProgress">0</span></div>
@@ -101,14 +102,6 @@
             <div class="history-column-heading"><h3 id="headingCompleted">Выполнено</h3><span class="history-tab-count" id="countCompleted">0</span></div>
             <div class="history-column-list" id="historyCompleted"></div>
           </section>
-        </div>
-        <div class="history-clear">
-          <button type="button" id="clearHistory" class="danger">Удалить историю заявок</button>
-          <div id="clearConfirm" class="clear-confirm" hidden>
-            <span>Точно удалить историю заявок?</span>
-            <button type="button" id="confirmClearHistory" class="danger">ДА</button>
-            <button type="button" id="cancelClearHistory">НЕТ</button>
-          </div>
         </div>
       </section>
     </main>

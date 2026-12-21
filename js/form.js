@@ -53,6 +53,7 @@ export function initForm(onChange) {
 
     if (!data.organization && !data.clientName && !data.lastDigits && !data.problem) return;
 
+    const creatingNewRequest = !editingId;
     const items = loadItems();
 
     if (editingId) {
@@ -69,6 +70,9 @@ export function initForm(onChange) {
 
     saveItems(items);
     cancelEdit();
+    if (creatingNewRequest) {
+      document.dispatchEvent(new Event('helpdesk:show-current-history'));
+    }
     onChange();
   });
 
@@ -76,25 +80,6 @@ export function initForm(onChange) {
 
   $('clearForm').addEventListener('click', () => {
     fields.forEach(id => $(id).value = '');
-  });
-
-  $('clearHistory').addEventListener('click', () => {
-    $('clearConfirm').hidden = false;
-    $('clearHistory').hidden = true;
-  });
-
-  $('cancelClearHistory').addEventListener('click', () => {
-    $('clearConfirm').hidden = true;
-    $('clearHistory').hidden = false;
-  });
-
-  $('confirmClearHistory').addEventListener('click', () => {
-    saveItems([]);
-    // Сохраняем текущие значения формы, но завершаем режим редактирования удалённой заявки.
-    setEditMode(null);
-    $('clearConfirm').hidden = true;
-    $('clearHistory').hidden = false;
-    onChange();
   });
 }
 

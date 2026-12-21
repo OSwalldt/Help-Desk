@@ -54,6 +54,16 @@ export function loadItems() {
         changed = true;
       }
 
+      if (typeof item.archived !== 'boolean') {
+        item.archived = false;
+        changed = true;
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(item, 'archivedAt')) {
+        item.archivedAt = null;
+        changed = true;
+      }
+
       if (typeof item.includeTime !== 'boolean') {
         item.includeTime = false;
         changed = true;

@@ -25,6 +25,7 @@ function createIconButton(className, title, svg, onClick) {
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
 const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
 const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+const restoreIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>';
 const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6"></path><path d="M14 9v6"></path></svg>';
 const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 10h18"></path><circle cx="17" cy="16" r="4"></circle><path d="M17 14.5v1.7l1 0.8"></path></svg>';
 
@@ -178,6 +179,22 @@ function updateColumnCounts(items) {
 }
 
 let currentStartEdit = null;
+let showingArchive = false;
+let historyNotice = '';
+
+document.addEventListener('helpdesk:show-current-history', () => {
+  showingArchive = false;
+  historyNotice = '';
+});
+
+function createToolbarButton(label, className, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
 
 function showPhoneCopyEffect(button) {
   button.querySelector('.copy-success-effect')?.remove();
@@ -350,6 +367,26 @@ function createHistoryCard(item, startEdit) {
   const edit = createIconButton('history-action-button', 'Редактировать', editIcon, () => startEdit(item));
   const copy = createIconButton('history-action-button', 'Копировать заявку', copyIcon, () => copyText(formatItem(item)));
 
+  if (item.archived) {
+    const restore = createIconButton(
+      'history-action-button history-action-restore',
+      'Вернуть из архива',
+      restoreIcon,
+      () => {
+        const current = loadItems();
+        const target = current.find(entry => entry.id === item.id);
+        if (!target || !target.archived) return;
+
+        target.archived = false;
+        target.archivedAt = null;
+        saveItems(current);
+        historyNotice = 'Заявка возвращена в текущую историю.';
+        renderHistory(startEdit);
+      }
+    );
+    actions.appendChild(restore);
+  }
+
   const remove = createIconButton(
     'history-action-button history-action-delete',
     'Удалить',
@@ -372,7 +409,6 @@ function createHistoryCard(item, startEdit) {
 
 export function renderHistory(startEdit) {
   currentStartEdit = startEdit;
-
   const items = loadItems();
 
   // Переводим заявки, оставшиеся в старом отложенном состоянии, в обычный статус «Выполнено».
@@ -386,26 +422,106 @@ export function renderHistory(startEdit) {
   });
   if (migrated) saveItems(items);
 
-  document.querySelector('.history-toolbar')?.remove();
-  document.getElementById('clearHistory').disabled = items.length === 0;
-  updateColumnCounts(items);
+  const activeItems = items.filter(item => !item.archived);
+  const archivedItems = items.filter(item => item.archived);
+  if (showingArchive && archivedItems.length === 0) showingArchive = false;
+
+  const visibleItems = showingArchive ? archivedItems : activeItems;
+  const title = document.getElementById('historyTitle');
+  if (title) title.textContent = showingArchive ? 'Архив заявок' : 'История заявок';
+
+  const toolbar = document.querySelector('.history-toolbar');
+  if (toolbar) {
+    toolbar.replaceChildren();
+
+    if (showingArchive) {
+      toolbar.appendChild(createToolbarButton(
+        `Текущие заявки (${activeItems.length})`,
+        'history-toolbar-button',
+        () => {
+          showingArchive = false;
+          historyNotice = '';
+          renderHistory(currentStartEdit);
+        }
+      ));
+
+      if (archivedItems.length > 0) {
+        toolbar.appendChild(createToolbarButton(
+          `Вернуть все из архива (${archivedItems.length})`,
+          'history-toolbar-button primary',
+          () => {
+            const current = loadItems();
+            let restored = 0;
+            current.forEach(item => {
+              if (!item.archived) return;
+              item.archived = false;
+              item.archivedAt = null;
+              restored += 1;
+            });
+            if (restored === 0) return;
+            saveItems(current);
+            showingArchive = false;
+            historyNotice = `В текущую историю возвращено заявок: ${restored}.`;
+            renderHistory(currentStartEdit);
+          }
+        ));
+      }
+    } else {
+      const archiveAllButton = createToolbarButton(
+        `Архивировать все заявки (${activeItems.length})`,
+        'history-toolbar-button primary',
+        () => {
+          const current = loadItems();
+          const archivedAt = new Date().toISOString();
+          let archived = 0;
+          current.forEach(item => {
+            if (item.archived) return;
+            item.archived = true;
+            item.archivedAt = archivedAt;
+            archived += 1;
+          });
+          if (archived === 0) return;
+          saveItems(current);
+          historyNotice = `В архив перемещено заявок: ${archived}.`;
+          renderHistory(currentStartEdit);
+        }
+      );
+      archiveAllButton.disabled = activeItems.length === 0;
+      toolbar.appendChild(archiveAllButton);
+
+      toolbar.appendChild(createToolbarButton(
+        `Архив (${archivedItems.length})`,
+        'history-toolbar-button',
+        () => {
+          showingArchive = true;
+          historyNotice = '';
+          renderHistory(currentStartEdit);
+        }
+      ));
+    }
+  }
+
+  const notice = document.getElementById('historyNotice');
+  if (notice) notice.textContent = historyNotice;
+  updateColumnCounts(visibleItems);
 
   statuses.forEach(status => {
     const host = document.getElementById(status.hostId);
     if (!host) return;
-
     host.innerHTML = '';
-    const filteredItems = items.filter(item => getItemStatus(item) === status.status);
+    const filteredItems = visibleItems.filter(item => getItemStatus(item) === status.status);
 
     if (!filteredItems.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = status.empty;
+      empty.textContent = showingArchive
+        ? 'В архиве пока нет заявок с этим статусом.'
+        : status.empty;
       host.appendChild(empty);
       return;
     }
 
-    // loadItems сохраняет новые заявки в начале массива, поэтому порядок уже от новых к старым.
+    // Новые заявки находятся в начале массива, поэтому порядок отображения — от новых к старым.
     filteredItems.forEach(item => host.appendChild(createHistoryCard(item, startEdit)));
   });
 }

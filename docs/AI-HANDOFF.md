@@ -7,12 +7,12 @@
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без прямого разрешения.
-- Последний опубликованный релиз: WorkDesk `0.1.6`.
-- Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.6.
-- Release commit: `42c7e3b7d9ba495791a024484adf0d3d0d9488f2`.
-- Release workflow run №42 — success: https://github.com/OSwalldt/Help-Desk/actions/runs/50269593331.
-- Подтверждены assets: `latest.json`, `WorkDesk_0.1.6_x64-setup.exe`, `WorkDesk_0.1.6_x64-setup.exe.sig`.
-- Пользователь подтвердил успешное обновление через встроенный механизм на одном из предыдущих переходов; установку 0.1.6 на пользовательском компьютере пока отдельно не подтверждал.
+- Последний опубликованный релиз: WorkDesk `0.1.8`.
+- Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.8.
+- Release commit: `3488c9a85454bcca82e62f99b546084a024c71bc`.
+- Release workflow run №42 — success: https://github.com/OSwalldt/Help-Desk/actions/runs/50752225215.
+- Подтверждены assets: `latest.json`, `WorkDesk_0.1.8_x64-setup.exe`, `WorkDesk_0.1.8_x64-setup.exe.sig`.
+- Пользователь подтвердил успешное обновление через встроенный механизм на одном из предыдущих переходов; установку 0.1.8 на пользовательском компьютере пока отдельно не подтверждал.
 
 Перед началом каждой задачи получить актуальный HEAD рабочей ветки, список последних Actions и содержимое файлов, которые будут меняться.
 
@@ -49,7 +49,8 @@ Desktop-приложение — **WorkDesk**. Внутренние самост
 
 ## Данные
 
-- Help Desk: WebView localStorage, ключи `call_requests_v2` и `help_desk_ticket_counters_v1`.
+- Help Desk: WebView localStorage, ключи `call_requests_v2` и `help_desk_ticket_counters_v1`; архивные записи имеют поля `archived` и `archivedAt` в том же массиве.
+- В текущем интерфейсе можно архивировать всю историю разом, открывать архив и восстанавливать отдельные заявки или все записи.
 - WorkLog desktop: SQLite `worklog.sqlite`, путь через Tauri `app.path().app_data_dir()`.
 - WorkLog browser preview: отдельный localStorage `helpdesk_worklog_entries_v1`.
 - Хранилища не объединены и не синхронизируются.
@@ -87,7 +88,7 @@ Tracked `src-tauri/tauri.conf.json` сохраняет placeholder public key и
 
 ## Следующие шаги
 
-1. Подтвердить установку WorkDesk 0.1.6 и проверить однострочную шапку на Windows.
+1. Подтвердить установку WorkDesk 0.1.8 и проверить однострочную шапку на Windows.
 2. Проверить сохранность Help Desk localStorage и WorkLog SQLite после обновления.
 3. Проверить иконку, меню Пуск и поведение окна напоминания на Windows.
 4. Вести задачи из `docs/ROADMAP.md`; обновлять документацию вместе с кодом.

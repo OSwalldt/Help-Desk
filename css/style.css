@@ -249,8 +249,25 @@ button:disabled {
 
 .history-toolbar {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.history-toolbar-button {
+  min-height: 38px;
+}
+
+.history-notice {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.history-notice:empty {
+  display: none;
 }
 
 /* Три колонки по статусам */
@@ -468,6 +485,11 @@ button:disabled {
   color: var(--danger);
 }
 
+.history-action-restore:hover {
+  background: #E5F5EC;
+  color: #397454;
+}
+
 .history-action-button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -567,12 +589,6 @@ button:disabled {
   background: #FFFFFF80;
   color: #596779;
   text-align: center;
-}
-
-/* Удаление истории */
-
-.history-clear {
-  margin-top: 16px;
 }
 
 .danger {

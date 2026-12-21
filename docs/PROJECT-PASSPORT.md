@@ -4,8 +4,8 @@
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка разработки: `worklog-tauri-bootstrap`.
-- Последняя опубликованная версия: `0.1.7`.
-- Страница релиза: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.7.
+- Последняя опубликованная версия: `0.1.8`.
+- Страница релиза: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.8.
 - Релиз публикуется workflow `.github/workflows/desktop-check.yml` по commit с маркером `[release]`.
 - `main` и резервные ветки не менять без прямого разрешения.
 
@@ -31,6 +31,7 @@ WorkDesk — Windows desktop-приложение на Tauri 2 с двумя с�
 - История разделяет заявки на «В работе», «Ожидание» и «Выполнено».
 - Нумерация заявок ведётся по номеру телефона.
 - Данные хранятся в WebView `localStorage`; отдельные браузерные профили не синхронизируются с Tauri WebView.
+- Архивация переносит все активные заявки в тот же массив `localStorage` с признаком `archived`; архив можно просматривать и восстанавливать без сброса нумерации.
 
 ### WorkLog
 - Одновременно допускается одна активная деятельность; запуск следующей закрывает предыдущую.
@@ -54,7 +55,7 @@ HTML, CSS, JavaScript ES modules, Vite, Tauri 2, Rust, SQLite, GitHub Actions.
 - Desktop productName: `WorkDesk`.
 - Внутренние порталы: `Help Desk`, `WorkLog`.
 - Tauri identifier: `ru.oswalldt.helpdesk-worklog`.
-- Актуальная версия конфигурации: `0.1.7`.
+- Актуальная версия конфигурации: `0.1.8`.
 
 Не менять identifier без анализа последствий для app-data. Смена productName сама по себе не доказывает сохранность данных прежней установки.
 
