@@ -1,3 +1,4 @@
+import { deleteAttachmentsForTicket } from './attachments.js';
 import { loadItems, saveItems } from './storage.js';
 import { copyText } from './clipboard.js';
 import { formatHistoryMeta, formatArchiveMeta } from './date-utils.js';
@@ -546,6 +547,7 @@ function createHistoryCard(item, startEdit) {
 
       current.splice(index, 1);
       saveItems(current);
+      deleteAttachmentsForTicket(item.id).catch(() => {});
       renderHistory(startEdit);
     }
   );

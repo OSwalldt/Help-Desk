@@ -4,14 +4,18 @@
 
 ## Последняя опубликованная версия
 
-- WorkDesk `0.1.13`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.13.
-- Тег `v0.1.13` и установщик публикуются workflow `.github/workflows/desktop-check.yml` после release commit.
-- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.13_x64-setup.exe`, `WorkDesk_0.1.13_x64-setup.exe.sig`.
+- WorkDesk `0.1.14`, GitHub Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.14.
+- Тег `v0.1.14` и установщик публикуются workflow `.github/workflows/desktop-check.yml` после release commit.
+- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.14_x64-setup.exe`, `WorkDesk_0.1.14_x64-setup.exe.sig`.
 - Пользователь ранее подтвердил встроенное обновление на одном из предыдущих переходов; установку версии 0.1.11 на рабочем компьютере отдельно не подтверждали.
 
 ## Интерфейс
 
 - Help Desk и WorkLog остаются двумя самостоятельными порталами с переключением.
+- Форма Help Desk сохраняет прежнюю максимальную ширину 1144 px; справа внутри неё выделена отдельная колонка вложений без расширения панели.
+- Вложения связываются с внутренним ID заявки и хранятся в IndexedDB (`workdesk_helpdesk_attachments`), отдельно от JSON карточек в localStorage.
+- Добавление файлов доступно через кнопку выбора; изображение из буфера обмена перехватывается как вложение только при Ctrl+V в поле «Суть проблемы», обычная вставка текста остаётся без изменений.
+- В панели доступны вертикальная лента, предпросмотр изображений/PDF, изменение подписи и удаление; размер одного файла ограничен 25 МБ.
 - Основные панели `Новая заявка` и `Текущая деятельность` используют общий CSS-токен `--workspace-panel-max-width: 1144px`.
 - Полоса прокрутки окна скрыта в обоих порталах общими правилами CSS; сама прокрутка содержимого не отключена.
 - Шапка в коде версии 0.1.11 возвращена к однострочной компоновке: внутренний ряд 48 px, `.app-header` min-height 76 px, вертикальные отступы по 14 px.
@@ -24,8 +28,8 @@
 - Frontend: HTML/CSS/JavaScript ES modules, multipage Vite.
 - WorkLog backend: Rust + SQLite, одна активная запись, хронология за текущий день.
 - Планировщик проверяет напоминание каждые 10 секунд; окно появляется после 15 минут без подтверждения.
-- Help Desk использует WebView `localStorage`; ключ заявок `call_requests_v2`, ключ счётчиков `help_desk_ticket_counters_v1`.
-- Архивные заявки остаются в `call_requests_v2` с полями `archived` и `archivedAt`; обычная история показывает только неархивные записи.
+- Help Desk использует WebView `localStorage`; ключ заявок `call_requests_v2`, ключ счётчиков `help_desk_ticket_counters_v1`. Бинарные вложения хранятся в IndexedDB `workdesk_helpdesk_attachments`.
+- Архивные заявки остаются в `call_requests_v2` с полями `archived` и `archivedAt`; обычная история показывает только неархивные записи. Вложения сохраняются отдельно и остаются привязаны к заявке при архивации/восстановлении.
 - В архиве заявки группируются по локальной дате `archivedAt`; фильтр использует одно текстовое поле с календарным значком справа; ручной ввод `ДД.ММ.ГГГГ` и выбор через календарь синхронизированы. Пустой фильтр показывает все дни.
 - WorkLog desktop использует SQLite `worklog.sqlite` в Tauri app-data directory.
 - WorkLog browser preview использует отдельный `localStorage`, ключ `helpdesk_worklog_entries_v1`.

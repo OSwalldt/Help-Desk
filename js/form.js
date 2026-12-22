@@ -1,13 +1,16 @@
+import { createAttachmentOwnerId, setAttachmentOwner, hasAttachmentsForTicket } from './attachments.js';
 import { loadItems, saveItems, createTicketInfo } from './storage.js';
 
 const fields = ['organization', 'clientName', 'lastDigits', 'problem'];
 let editingId = null;
+let draftId = createAttachmentOwnerId();
 
 const $ = id => document.getElementById(id);
 const value = id => $(id).value.trim();
 
-function createNewItem(data) {
+function createNewItem(data, id) {
   return {
+    id,
     ...data,
     ...createTicketInfo(data.lastDigits),
     completed: false,
@@ -21,11 +24,14 @@ function setEditMode(item) {
   editingId = item ? item.id : null;
   $('submitButton').textContent = item ? 'Сохранить изменения' : 'Сохранить заявку';
   $('cancelEdit').hidden = !item;
+  if (item) setAttachmentOwner(item.id);
 }
 
 function cancelEdit() {
   setEditMode(null);
   fields.forEach(id => $(id).value = '');
+  draftId = createAttachmentOwnerId();
+  setAttachmentOwner(draftId);
 }
 
 function startEdit(item) {
@@ -37,11 +43,12 @@ function startEdit(item) {
 }
 
 export function initForm(onChange) {
+  setAttachmentOwner(draftId);
   $('lastDigits').addEventListener('input', event => {
     event.target.value = event.target.value.replace(/\D/g, '').slice(0, 11);
   });
 
-  $('callForm').addEventListener('submit', event => {
+  $('callForm').addEventListener('submit', async event => {
     event.preventDefault();
 
     const data = {
@@ -51,7 +58,9 @@ export function initForm(onChange) {
       problem: value('problem')
     };
 
-    if (!data.organization && !data.clientName && !data.lastDigits && !data.problem) return;
+    const attachmentOwnerId = editingId || draftId;
+    const hasAttachments = await hasAttachmentsForTicket(attachmentOwnerId).catch(() => false);
+    if (!data.organization && !data.clientName && !data.lastDigits && !data.problem && !hasAttachments) return;
 
     const creatingNewRequest = !editingId;
     const items = loadItems();
@@ -62,10 +71,10 @@ export function initForm(onChange) {
       if (index !== -1) {
         items[index] = { ...items[index], ...data };
       } else {
-        items.unshift(createNewItem(data));
+        items.unshift(createNewItem(data, draftId));
       }
     } else {
-      items.unshift(createNewItem(data));
+      items.unshift(createNewItem(data, draftId));
     }
 
     saveItems(items);

@@ -21,6 +21,7 @@ Vite собирает три страницы в `dist/`; Tauri открывае
 | `index.html`, `worklog.html` | Порталы Help Desk и WorkLog |
 | `reminder.html` | Окно напоминания |
 | `js/app.js`, `js/form.js`, `js/history.js`, `js/storage.js` | Логика Help Desk и хранение заявок |
+| `js/attachments.js` | Вложения Help Desk: IndexedDB, выбор файлов, вставка из clipboard и просмотр |
 | `js/worklog.js`, `js/reminder.js` | WorkLog frontend и браузерное напоминание |
 | `js/updater.js` | Встроенная проверка обновлений Tauri |
 | `css/style.css`, `css/worklog.css`, `css/reminder.css` | Стили порталов и окна напоминания |
@@ -49,6 +50,9 @@ Vite собирает три страницы в `dist/`; Tauri открывае
 ### Help Desk
 - Заявки: WebView `localStorage`, ключ `call_requests_v2`.
 - Счётчики нумерации: WebView `localStorage`, ключ `help_desk_ticket_counters_v1`.
+- Вложения: WebView IndexedDB, база `workdesk_helpdesk_attachments`, object store `attachments`, связь с карточкой по её внутреннему `id`.
+- Бинарные данные вложений не записываются в JSON карточек и не увеличивают `call_requests_v2`.
+- Изображения можно добавлять через выбор файла или Ctrl+V при фокусе в поле «Суть проблемы»; панель управления вложениями размещена справа внутри существующего блока формы.
 - Хранилище локальное для профиля WebView.
 - Обычный браузер и Tauri WebView — разные среды; автоматический перенос не предполагается.
 

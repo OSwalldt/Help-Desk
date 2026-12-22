@@ -47,7 +47,9 @@
       <section class="form-section">
         <div class="section-heading"><h2>Новая заявка</h2></div>
         <form id="callForm" autocomplete="off">
-          <div class="field">
+          <div class="request-form-layout">
+            <div class="request-form-main">
+              <div class="field">
             <label for="organization">Организация</label>
             <div class="input-copy">
               <input id="organization" autocomplete="off" placeholder="Название организации">
@@ -77,11 +79,23 @@
               <button type="button" data-copy="problem" title="Копировать" tabindex="-1">⧉</button>
             </div>
           </div>
-          <div class="actions">
-            <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
-            <button type="button" id="cancelEdit" hidden>Отмена</button>
-            <button type="button" id="copyAll">Копировать всё</button>
-            <button type="button" id="clearForm">Очистить поля</button>
+              <div class="actions">
+                <button class="primary" type="submit" id="submitButton">Сохранить заявку</button>
+                <button type="button" id="cancelEdit" hidden>Отмена</button>
+                <button type="button" id="copyAll">Копировать всё</button>
+                <button type="button" id="clearForm">Очистить поля</button>
+              </div>
+            </div>
+            <aside class="request-attachments" aria-label="Вложения заявки">
+              <div class="attachments-heading">
+                <div class="attachments-title">Вложения <span id="attachmentCount" class="attachments-count">0</span></div>
+                <button type="button" id="addAttachmentsButton" class="attachments-add-button">Добавить</button>
+              </div>
+              <input type="file" id="attachmentFileInput" multiple hidden>
+              <div id="attachmentCarousel" class="attachment-carousel" role="list" aria-label="Вложения текущей заявки"></div>
+              <p class="attachments-hint">Изображение можно вставить через Ctrl+V, когда курсор находится в поле «Суть проблемы».</p>
+              <div id="attachmentStatus" class="attachments-status" role="status" aria-live="polite"></div>
+            </aside>
           </div>
         </form>
       </section>
