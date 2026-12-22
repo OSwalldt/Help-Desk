@@ -603,9 +603,9 @@ button:disabled {
   height: 20px;
 }
 
-.history-action-delete:hover {
-  background: #FBEEEE;
-  color: var(--danger);
+.history-action-archive:hover {
+  background: #EAF1FA;
+  color: #42678A;
 }
 
 .history-action-restore:hover {
@@ -1157,11 +1157,6 @@ button:disabled {
   box-shadow: 0 2px 7px #00000018;
 }
 
-:root[data-theme="dark"] .history-action-delete:hover {
-  background: #6A3038;
-  color: #FFDADA;
-}
-
 :root[data-theme="dark"] .waiting-dialog-description {
   color: #B7C3D2;
 }
@@ -1349,9 +1344,9 @@ button:disabled {
   color:#F3E8D8;
 }
 
-:root[data-theme="dark"] .history-action-delete:hover {
-  background:#54363B;
-  color:#F2D9D8;
+:root[data-theme="dark"] .history-action-archive:hover {
+  background:#314659;
+  color:#CFE4F9;
 }
 
 :root[data-theme="dark"] .empty {
