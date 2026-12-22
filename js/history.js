@@ -1,4 +1,4 @@
-import { deleteAttachmentsForTicket } from './attachments.js';
+import { deleteAttachmentsForTicket, getAttachmentCountsForTickets } from './attachments.js';
 import { loadItems, saveItems } from './storage.js';
 import { copyText } from './clipboard.js';
 import { formatHistoryMeta, formatArchiveMeta } from './date-utils.js';
@@ -177,6 +177,30 @@ function updateColumnCounts(items) {
     if (counter) counter.textContent = counts[status.status];
   });
 
+}
+
+function refreshAttachmentCounts(container) {
+  if (!container) return;
+
+  const cards = Array.from(container.querySelectorAll('.history-item[data-ticket-id]'));
+  if (cards.length === 0) return;
+
+  const ticketIds = cards.map(card => card.dataset.ticketId);
+  getAttachmentCountsForTickets(ticketIds).then(counts => {
+    cards.forEach(card => {
+      if (!card.isConnected) return;
+
+      const indicator = card.querySelector('.history-attachment-count');
+      if (!indicator) return;
+
+      const count = counts.get(card.dataset.ticketId) || 0;
+      indicator.hidden = count === 0;
+      indicator.textContent = count > 0 ? 'Вложения: ' + count : '';
+      indicator.title = count > 0 ? 'Количество прикреплённых файлов: ' + count : '';
+    });
+  }).catch(() => {
+    // Ошибка чтения вложений не должна мешать отображению истории заявок.
+  });
 }
 
 let currentStartEdit = null;
@@ -391,6 +415,7 @@ function showPhoneCopyEffect(button) {
 function createHistoryCard(item, startEdit) {
   const card = document.createElement('div');
   card.className = 'history-item';
+  card.dataset.ticketId = item.id || '';
 
   if (item.completed) card.classList.add('completed');
 
@@ -510,6 +535,10 @@ function createHistoryCard(item, startEdit) {
     '\nСуть проблемы: ' + (item.problem || '')
   ));
 
+  const attachmentCount = document.createElement('span');
+  attachmentCount.className = 'history-attachment-count';
+  attachmentCount.hidden = true;
+
   const actions = document.createElement('div');
   actions.className = 'history-actions';
 
@@ -555,7 +584,7 @@ function createHistoryCard(item, startEdit) {
   actions.append(edit, copy, remove);
   card.append(toggles, meta);
   if (archiveMeta) card.appendChild(archiveMeta);
-  card.append(content, actions);
+  card.append(content, attachmentCount, actions);
   return card;
 }
 
@@ -762,6 +791,7 @@ export function renderHistory(startEdit) {
 
   if (showingArchive) {
     renderArchiveGroups(archivedItems);
+    refreshAttachmentCounts(archiveGroups);
     return;
   }
 
@@ -783,4 +813,6 @@ export function renderHistory(startEdit) {
     // Новые заявки находятся в начале массива, поэтому порядок отображения — от новых к старым.
     filteredItems.forEach(item => host.appendChild(createHistoryCard(item, startEdit)));
   });
+
+  refreshAttachmentCounts(historyBoard);
 }

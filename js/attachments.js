@@ -72,6 +72,19 @@ export async function hasAttachmentsForTicket(ticketId) {
   return records.length > 0;
 }
 
+export async function getAttachmentCountsForTickets(ticketIds) {
+  const ids = [...new Set((ticketIds || []).filter(Boolean))];
+  if (ids.length === 0) return new Map();
+
+  const database = await openDatabase();
+  const transaction = database.transaction(STORE_NAME, 'readonly');
+  const index = transaction.objectStore(STORE_NAME).index('ticketId');
+  const requests = ids.map(ticketId => requestResult(index.count(ticketId)));
+  const counts = await Promise.all(requests);
+
+  return new Map(ids.map((ticketId, position) => [ticketId, counts[position]]));
+}
+
 async function storeAttachment(ticketId, file) {
   const database = await openDatabase();
   const record = {

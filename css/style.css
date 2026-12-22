@@ -520,6 +520,31 @@ button:disabled {
   box-shadow: 0 3px 10px #0000000A;
 }
 
+.history-attachment-count {
+  position: absolute;
+  left: 16px;
+  bottom: 19px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.history-attachment-count[hidden] {
+  display: none;
+}
+
+.history-attachment-count::before {
+  content: "📎";
+  font-size: 13px;
+  line-height: 1;
+}
+
 .history-meta {
   margin-bottom: 10px;
   padding-right: 175px;
@@ -753,6 +778,10 @@ button:disabled {
     padding-left: 11px;
     padding-right: 11px;
   }
+
+  .history-attachment-count {
+    left: 11px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -821,6 +850,11 @@ button:disabled {
 
   .history-item {
     padding: 14px 12px 52px;
+  }
+
+  .history-attachment-count {
+    left: 12px;
+    bottom: 17px;
   }
 
   .history-meta {
