@@ -603,11 +603,6 @@ button:disabled {
   height: 20px;
 }
 
-.history-action-archive:hover {
-  background: #EAF1FA;
-  color: #42678A;
-}
-
 .history-action-restore:hover {
   background: #E5F5EC;
   color: #397454;
@@ -1342,11 +1337,6 @@ button:disabled {
 :root[data-theme="dark"] .history-time-button:hover {
   background:#FFFFFF12;
   color:#F3E8D8;
-}
-
-:root[data-theme="dark"] .history-action-archive:hover {
-  background:#314659;
-  color:#CFE4F9;
 }
 
 :root[data-theme="dark"] .empty {

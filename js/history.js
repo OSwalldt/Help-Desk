@@ -26,7 +26,6 @@ function createIconButton(className, title, svg, onClick) {
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
 const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
 const restoreIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>';
-const archiveIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v11h14V9M9 13h6"></path></svg>';
 const waitingIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6"></path><path d="M14 9v6"></path></svg>';
 const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 10h18"></path><circle cx="17" cy="16" r="4"></circle><path d="M17 14.5v1.7l1 0.8"></path></svg>';
 
@@ -565,24 +564,6 @@ function createHistoryCard(item, startEdit) {
       }
     );
     actions.appendChild(restore);
-  } else {
-    const archive = createIconButton(
-      'history-action-button history-action-archive',
-      'Архивировать заявку',
-      archiveIcon,
-      () => {
-        const current = loadItems();
-        const target = current.find(entry => entry.id === item.id);
-        if (!target || target.archived) return;
-
-        target.archived = true;
-        target.archivedAt = new Date().toISOString();
-        saveItems(current);
-        historyNotice = 'Заявка перемещена в архив.';
-        renderHistory(startEdit);
-      }
-    );
-    actions.appendChild(archive);
   }
   card.append(toggles, meta);
   if (archiveMeta) card.appendChild(archiveMeta);
