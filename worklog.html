@@ -20,7 +20,13 @@
     <header class="app-header">
       <div class="app-header-inner">
         <div class="app-header-toolbar">
-          <button type="button" class="module-nav-link update-check-button app-header-update" id="checkUpdatesButton">Проверить обновления</button>
+          <button type="button" class="module-nav-link update-check-button app-header-update" id="checkUpdatesButton" aria-label="Проверить обновления" title="Проверить обновления">
+            <svg class="update-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="update-icon-arrows" d="M20 7v5h-5M4 17v-5h5"></path>
+              <path d="M20 12a8 8 0 0 0-13.6-5.7L4 8M4 12a8 8 0 0 0 13.6 5.7L20 16"></path>
+              <path class="update-check-spark" d="m17.5 2.6.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"></path>
+            </svg>
+          </button>
           <div class="app-header-controls">
             <nav class="module-nav" aria-label="Перейти в другой раздел">
               <a class="module-nav-link module-nav-shortcut" href="index.html" aria-label="Перейти в Help Desk" title="Help Desk">HD</a>

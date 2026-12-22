@@ -4,8 +4,8 @@
 
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка разработки: `worklog-tauri-bootstrap`.
-- Последняя опубликованная версия: `0.1.15`.
-- Страница релиза: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.15.
+- Последняя опубликованная версия: `0.1.16`.
+- Страница релиза: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.16.
 - Релиз публикуется workflow `.github/workflows/desktop-check.yml` по commit с маркером `[release]`.
 - `main` и резервные ветки не менять без прямого разрешения.
 
@@ -22,6 +22,7 @@ WorkDesk — Windows desktop-приложение на Tauri 2 с двумя с�
 - Надёжность и простота важнее количества функций.
 - Существующий Help Desk сохранять; не переписывать стабильную логику без необходимости.
 - Пользователь предпочитает готовые Windows-установщики из GitHub Releases/Actions.
+- Верхняя кнопка ручной проверки обновлений — компактный круглый значок с короткой анимацией при наведении, проверке и загрузке; высота шапки и положение соседних элементов не меняются.
 - Все новые разработки вести в `worklog-tauri-bootstrap`.
 - Один логически завершённый набор связанных изменений — один commit и один push.
 - Не считать функцию проверенной только по факту компиляции.
@@ -59,7 +60,7 @@ HTML, CSS, JavaScript ES modules, Vite, Tauri 2, Rust, SQLite, GitHub Actions.
 - Desktop productName: `WorkDesk`.
 - Внутренние порталы: `Help Desk`, `WorkLog`.
 - Tauri identifier: `ru.oswalldt.helpdesk-worklog`.
-- Актуальная версия конфигурации: `0.1.15`.
+- Актуальная версия конфигурации: `0.1.16`.
 
 Не менять identifier без анализа последствий для app-data. Смена productName сама по себе не доказывает сохранность данных прежней установки.
 

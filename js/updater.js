@@ -17,15 +17,27 @@ if (isDesktopApp) {
   }));
 }
 
+function setUpdateButtonState(button, state) {
+  if (!button) return;
+  const checking = state === 'checking';
+  const downloading = state === 'downloading';
+  button.classList.toggle('is-checking', checking);
+  button.classList.toggle('is-downloading', downloading);
+  button.disabled = checking || downloading;
+  button.setAttribute('aria-busy', String(checking || downloading));
+  const label = checking ? 'Проверка обновлений…'
+    : downloading ? 'Загрузка обновления…'
+    : 'Проверить обновления';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
 async function checkForUpdates({ manual = false, forcePrompt = false } = {}) {
   if (!isDesktopApp || checkInProgress || updatePromptOpen) return;
 
   checkInProgress = true;
   const button = document.getElementById('checkUpdatesButton');
-  if (manual && button) {
-    button.disabled = true;
-    button.textContent = 'Проверка…';
-  }
+  setUpdateButtonState(button, 'checking');
 
   let update = null;
   let installed = false;
@@ -57,7 +69,7 @@ async function checkForUpdates({ manual = false, forcePrompt = false } = {}) {
       return;
     }
 
-    if (button) button.textContent = 'Загрузка обновления…';
+    setUpdateButtonState(button, 'downloading');
     await update.downloadAndInstall();
     installed = true;
     await api.relaunch();
@@ -72,10 +84,7 @@ async function checkForUpdates({ manual = false, forcePrompt = false } = {}) {
     }
     updatePromptOpen = false;
     checkInProgress = false;
-    if (button) {
-      button.disabled = false;
-      button.textContent = 'Проверить обновления';
-    }
+    setUpdateButtonState(button, 'idle');
   }
 }
 

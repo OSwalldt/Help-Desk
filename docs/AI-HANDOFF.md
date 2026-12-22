@@ -7,11 +7,11 @@
 - Репозиторий: https://github.com/OSwalldt/Help-Desk
 - Рабочая ветка: `worklog-tauri-bootstrap`.
 - Не менять `main` и резервные ветки без прямого разрешения.
-- Последний опубликованный релиз: WorkDesk `0.1.15`.
-- Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.15.
+- Последний опубликованный релиз: WorkDesk `0.1.16`.
+- Release: https://github.com/OSwalldt/Help-Desk/releases/tag/v0.1.16.
 - Релиз публикуется единым workflow `.github/workflows/desktop-check.yml`; после push сверять commit SHA, номер Actions run и assets по фактическому результату.
-- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.15_x64-setup.exe`, `WorkDesk_0.1.15_x64-setup.exe.sig`.
-- Пользователь подтвердил успешное обновление через встроенный механизм на одном из предыдущих переходов; установку 0.1.15 на пользовательском компьютере пока отдельно не подтверждал.
+- Ожидаемые assets: `latest.json`, `WorkDesk_0.1.16_x64-setup.exe`, `WorkDesk_0.1.16_x64-setup.exe.sig`.
+- Пользователь подтвердил успешное обновление через встроенный механизм на одном из предыдущих переходов; установку 0.1.16 на пользовательском компьютере пока отдельно не подтверждал.
 
 Перед началом каждой задачи получить актуальный HEAD рабочей ветки, список последних Actions и содержимое файлов, которые будут меняться.
 
@@ -80,6 +80,7 @@ Tracked `src-tauri/tauri.conf.json` сохраняет placeholder public key и
 - Все новые разработки — только в `worklog-tauri-bootstrap`.
 - Один логически завершённый набор файлов — один commit и один push.
 - Для multi-file использовать Git Data API: blobs → один tree → один commit → одно обновление branch ref.
+- Значок ручной проверки обновлений расположен в шапке обоих порталов; его SVG в index.html и worklog.html, состояния и aria/title в js/updater.js, анимации в css/style.css. Не возвращать текстовую кнопку и не менять высоту шапки; учитывать prefers-reduced-motion.
 - Не делать последовательные update_file для отдельных файлов — это создаёт лишние commits и Actions.
 - Перед push проверить, что предыдущие Actions завершены; не отправлять новый push при queued/in-progress.
 - Перед обновлением ref сверить актуальный HEAD и использовать expected SHA; force не применять.

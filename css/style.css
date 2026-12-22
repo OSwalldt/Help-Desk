@@ -1564,7 +1564,7 @@ button:disabled {
 }
 
 
-/* Кнопка проверки встроенных обновлений */
+/* Компактная кнопка проверки обновлений с короткой анимацией */
 .update-check-button {
   appearance: none;
   background: transparent;
@@ -1573,7 +1573,99 @@ button:disabled {
 }
 .update-check-button:disabled {
   cursor: wait;
-  opacity: 0.7;
+  opacity: 0.82;
+}
+.app-header .app-header-update.update-check-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid #66758A;
+  border-radius: 50%;
+  color: #D8E0EA;
+  background: #FFFFFF08;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.app-header .app-header-update.update-check-button:hover:not(:disabled) {
+  border-color: #9BB6D0;
+  background: #FFFFFF18;
+  box-shadow: 0 2px 9px #00000022;
+  transform: translateY(-1px);
+}
+.update-check-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  overflow: visible;
+}
+.update-check-icon .update-check-spark {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: 17.5px 5.5px;
+  transition: transform .2s ease;
+}
+.app-header-update:not(.is-checking):not(.is-downloading):hover .update-check-icon {
+  animation: updater-hover-wiggle .55s cubic-bezier(.2,.8,.25,1);
+}
+.app-header-update:not(.is-checking):not(.is-downloading):hover .update-check-spark {
+  animation: updater-sparkle .65s ease-in-out;
+}
+.app-header-update.is-checking .update-check-icon {
+  animation: updater-spin 1.1s cubic-bezier(.35,.15,.35,.85) infinite;
+}
+.app-header-update.is-checking .update-check-spark {
+  animation: updater-sparkle .72s ease-in-out infinite;
+}
+.app-header-update.is-downloading {
+  animation: updater-button-pulse 1.1s ease-in-out infinite;
+}
+.app-header-update.is-downloading .update-check-icon {
+  animation: updater-download-bounce .45s ease-in-out infinite alternate;
+}
+@keyframes updater-hover-wiggle {
+  0% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(-24deg) scale(1.12); }
+  70% { transform: rotate(15deg) scale(1.06); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes updater-spin {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes updater-sparkle {
+  0%, 100% { opacity: .7; transform: scale(.8) rotate(0); }
+  50% { opacity: 1; transform: scale(1.3) rotate(35deg); }
+}
+@keyframes updater-download-bounce {
+  from { transform: translateY(1px) scale(.96); }
+  to { transform: translateY(-2px) scale(1.08); }
+}
+@keyframes updater-button-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #83B8E000; }
+  50% { box-shadow: 0 0 0 4px #83B8E033; }
+}
+:root[data-theme="dark"] .app-header .app-header-update.update-check-button {
+  color: #E1D8D2;
+  border-color: #765D60;
+  background: #FFFFFF06;
+}
+:root[data-theme="dark"] .app-header .app-header-update.update-check-button:hover:not(:disabled) {
+  border-color: #A58A87;
+  background: #FFFFFF12;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-header-update,
+  .app-header-update .update-check-icon,
+  .app-header-update .update-check-spark {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 
@@ -1642,7 +1734,7 @@ button:disabled {
   margin: 0;
 }
 .module-nav-link { min-height: 38px; padding: 8px 12px; white-space: nowrap; }
-.app-header .app-header-update { padding-left: 8px; padding-right: 8px; }
+.app-header .app-header-update { padding: 0; }
 .module-nav-shortcut {
   justify-content: center;
   min-width: 42px;
@@ -1673,11 +1765,14 @@ button:disabled {
 @media (max-width: 480px) {
   .app-header { padding: 12px 8px; }
   .app-header-toolbar, .app-header-controls { gap: 7px; }
-  .update-check-button {
+  .app-header .app-header-update.update-check-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
     min-height: 36px;
-    padding: 7px 8px;
-    font-size: 11px;
+    padding: 0;
   }
+  .update-check-icon { width: 20px; height: 20px; }
   .module-nav { flex: 0 0 auto; width: auto; }
   .module-nav-link {
     flex: 0 0 auto;
